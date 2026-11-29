@@ -18,3 +18,4 @@ originales/
 # Tamaños de dist/media/ para el Worker (scripts/tamanos-media.mjs, se genera en cada build)
 worker/media.json
 __pycache__/
+respaldo/

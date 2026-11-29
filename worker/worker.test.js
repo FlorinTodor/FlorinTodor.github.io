@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { desdeGithub, REPOS, repoDePagina } from './paginas-github.js';
 import { conRango, leerRango } from './rango.js';
 import { filaDelNavegador, normalizarRuta, procedencia, registrar, registrarDescarga, tipoDescarga } from './registro.js';
+import { cambios, enVentana, IPS_GITHUB, IPS_ZONA, modoActual, modoDeseado, vigilar } from './respaldo.js';
 
 const CHROME_WIN = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36';
 const CHROME_ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36';
@@ -341,4 +342,123 @@ test('wrangler.jsonc: el Worker va por delante en cada repo de GitHub Pages', ()
     assert.ok(config.includes(`"/${repo}"`), `falta "/${repo}" en run_worker_first`);
     assert.ok(config.includes(`"/${repo}/*"`), `falta "/${repo}/*" en run_worker_first`);
   }
+});
+
+// --- Respaldo en GitHub Pages (bloqueos de LaLiga) ---
+
+test('respaldo: la ventana de partidos va en hora de Madrid, con y sin horario de verano', () => {
+  // Noviembre: Madrid es UTC+1.
+  assert.equal(enVentana(new Date('2026-11-28T09:59:00Z')), false); // sábado 10:59
+  assert.equal(enVentana(new Date('2026-11-28T10:00:00Z')), true); // sábado 11:00
+  assert.equal(enVentana(new Date('2026-11-29T00:59:00Z')), true); // domingo 01:59
+  assert.equal(enVentana(new Date('2026-11-29T01:00:00Z')), false); // domingo 02:00
+  assert.equal(enVentana(new Date('2026-11-29T10:00:00Z')), true); // domingo 11:00
+  assert.equal(enVentana(new Date('2026-11-30T00:30:00Z')), true); // lunes 01:30
+  assert.equal(enVentana(new Date('2026-11-30T01:00:00Z')), false); // lunes 02:00
+  assert.equal(enVentana(new Date('2026-11-27T20:00:00Z')), false); // viernes 21:00
+  // Octubre: UTC+2.
+  assert.equal(enVentana(new Date('2026-10-17T08:59:00Z')), false); // sábado 10:59
+  assert.equal(enVentana(new Date('2026-10-17T09:00:00Z')), true); // sábado 11:00
+});
+
+test('respaldo: fuera de la ventana sólo pasa a GitHub con bloqueo, y aguanta 30 minutos', () => {
+  const martes = new Date('2026-12-01T20:00:00Z');
+  const hace = (min) => new Date(martes - min * 60_000);
+  assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: null }).modo, 'cloudflare');
+  assert.equal(modoDeseado({ ahora: martes, bloqueada: true, ultimoBloqueo: null }).modo, 'github');
+  assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: hace(29) }).modo, 'github');
+  assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: hace(31) }).modo, 'cloudflare');
+  assert.equal(modoDeseado({ ahora: martes, bloqueada: true, ultimoBloqueo: null, forzado: 'cloudflare' }).modo, 'cloudflare');
+  assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: null, forzado: 'github' }).modo, 'github');
+});
+
+const RAIZ_CF = [{ id: 'a1', content: '192.0.2.1', proxied: true }];
+const RAIZ_GH = IPS_GITHUB.map((ip, i) => ({ id: `g${i}`, content: ip, proxied: false }));
+const WWW = { id: 'w1', content: 'florintodor.github.io', proxied: true };
+
+test('respaldo: el lado actual sale de los A de la raíz', () => {
+  assert.equal(modoActual(RAIZ_CF), 'cloudflare');
+  assert.equal(modoActual(RAIZ_GH), 'github');
+  assert.equal(modoActual([{ id: 'x', content: '1.2.3.4', proxied: false }]), 'otro');
+  assert.equal(modoActual([]), 'otro');
+});
+
+test('respaldo: los cambios dejan cuatro A sin proxy en GitHub y uno con proxy en Cloudflare', () => {
+  const aGithub = cambios('github', RAIZ_CF, WWW);
+  assert.deepEqual(aGithub.deletes, []);
+  assert.deepEqual(aGithub.patches[0], { id: 'a1', content: IPS_GITHUB[0], proxied: false, ttl: 60 });
+  assert.deepEqual(aGithub.patches[1], { id: 'w1', content: 'florintodor.github.io', proxied: false, ttl: 60 });
+  assert.deepEqual(aGithub.posts.map((r) => r.content), IPS_GITHUB.slice(1));
+  assert.ok(aGithub.posts.every((r) => r.type === 'A' && r.name === 'florintodor.dev' && r.proxied === false));
+
+  const aCloudflare = cambios('cloudflare', RAIZ_GH, WWW);
+  assert.deepEqual(aCloudflare.deletes, [{ id: 'g1' }, { id: 'g2' }, { id: 'g3' }]);
+  assert.deepEqual(aCloudflare.patches, [
+    { id: 'g0', content: '192.0.2.1', proxied: true, ttl: 1 },
+    { id: 'w1', content: 'florintodor.github.io', proxied: true, ttl: 1 },
+  ]);
+  assert.deepEqual(aCloudflare.posts, []);
+  assert.throws(() => cambios('github', [], WWW));
+});
+
+// Cloudflare y hayahora.futbol de mentira: devuelve los registros que se le
+// den y apunta lo que se le pide.
+function apiFalsa({ raiz, lista = '', listaFalla = false }) {
+  const llamadas = [];
+  const pedir = async (url, opciones = {}) => {
+    llamadas.push({ url, metodo: opciones.method || 'GET', cuerpo: opciones.body && JSON.parse(opciones.body) });
+    if (url.startsWith('https://hayahora.futbol/')) {
+      if (listaFalla) throw new Error('sin red');
+      return new Response(lista);
+    }
+    if (url.includes('type=A&')) return Response.json({ success: true, result: raiz });
+    if (url.includes('type=CNAME&')) return Response.json({ success: true, result: [WWW] });
+    if (url.endsWith('/dns_records/batch')) return Response.json({ success: true, result: {} });
+    throw new Error(`URL inesperada: ${url}`);
+  };
+  return { pedir, llamadas, lotes: () => llamadas.filter((l) => l.metodo === 'POST').map((l) => l.cuerpo) };
+}
+const ENV = (db, extra = {}) => ({ DB: db, CF_DNS_TOKEN: 'token', ZONA_ID: 'zona', ...extra });
+const MARTES = new Date('2026-12-01T20:00:00Z');
+const SABADO = new Date('2026-11-28T13:00:00Z');
+
+test('respaldo: el sábado a mediodía pasa a GitHub y lo apunta; si ya está, no toca nada', async () => {
+  const db = d1Falso();
+  const cf = apiFalsa({ raiz: RAIZ_CF });
+  assert.deepEqual(await vigilar(ENV(db), SABADO, cf.pedir), { modo: 'github', cambiado: true, motivo: 'ventana de partidos' });
+  assert.equal(cf.lotes().length, 1);
+  assert.equal(cf.lotes()[0].posts.length, 3);
+  assert.deepEqual(db.sqlite.prepare('SELECT modo, motivo FROM respaldo_cambios').all().map((f) => ({ ...f })), [{ modo: 'github', motivo: 'ventana de partidos' }]);
+
+  const gh = apiFalsa({ raiz: RAIZ_GH });
+  assert.deepEqual(await vigilar(ENV(db), SABADO, gh.pedir), { modo: 'github', cambiado: false });
+  assert.equal(gh.lotes().length, 0);
+  const latido = JSON.parse(db.sqlite.prepare("SELECT valor FROM respaldo WHERE clave = 'ultima_vigilancia'").get().valor);
+  assert.deepEqual(latido, { fecha: SABADO.toISOString(), antes: 'github', modo: 'github', motivo: 'ventana de partidos', bloqueada: false, lista: 'ok' });
+});
+
+test('respaldo: un bloqueo entre semana pasa a GitHub y vuelve cuando lleva 30 minutos sin verse', async () => {
+  const db = d1Falso();
+  const bloqueo = apiFalsa({ raiz: RAIZ_CF, lista: `104.16.93.114\n${IPS_ZONA[1]}\n` });
+  assert.equal((await vigilar(ENV(db), MARTES, bloqueo.pedir)).modo, 'github');
+
+  const luego = (min) => new Date(MARTES.getTime() + min * 60_000);
+  const sigue = apiFalsa({ raiz: RAIZ_GH, lista: '104.16.93.114\n' });
+  assert.deepEqual(await vigilar(ENV(db), luego(20), sigue.pedir), { modo: 'github', cambiado: false });
+  const fin = apiFalsa({ raiz: RAIZ_GH, lista: '' });
+  assert.equal((await vigilar(ENV(db), luego(31), fin.pedir)).modo, 'cloudflare');
+  assert.deepEqual(fin.lotes()[0].deletes, [{ id: 'g1' }, { id: 'g2' }, { id: 'g3' }]);
+});
+
+test('respaldo: sin la lista de hayahora.futbol, entre semana se queda en Cloudflare', async () => {
+  const db = d1Falso();
+  const cf = apiFalsa({ raiz: RAIZ_CF, listaFalla: true });
+  assert.deepEqual(await vigilar(ENV(db), MARTES, cf.pedir), { modo: 'cloudflare', cambiado: false });
+  assert.equal(JSON.parse(db.sqlite.prepare("SELECT valor FROM respaldo WHERE clave = 'ultima_vigilancia'").get().valor).lista, 'sin red');
+});
+
+test('respaldo: sin token no se llama a nadie', async () => {
+  const cf = apiFalsa({ raiz: RAIZ_CF });
+  assert.deepEqual(await vigilar(ENV(d1Falso(), { CF_DNS_TOKEN: undefined }), SABADO, cf.pedir), { cambiado: false });
+  assert.equal(cf.llamadas.length, 0);
 });

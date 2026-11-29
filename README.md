@@ -15,9 +15,11 @@ npm test         # pruebas del Worker
 
 Cada `push` a `main` despliega solo (`.github/workflows/deploy.yml`): comprueba
 las traducciones, pasa las pruebas, compila, aplica las migraciones de la base de
-datos y publica con `wrangler deploy`. Necesita dos secretos en GitHub:
+datos y publica con `wrangler deploy`. Después sube la copia de GitHub Pages
+para los bloqueos de LaLiga (ver abajo). Necesita tres secretos en GitHub:
 `CLOUDFLARE_API_TOKEN` (plantilla «Edit Cloudflare Workers» con D1 → Editar,
-limitada a la cuenta) y `CLOUDFLARE_ACCOUNT_ID`.
+limitada a la cuenta), `CLOUDFLARE_ACCOUNT_ID` y `RESPALDO_CLAVE` (la clave
+privada de la *deploy key*, con escritura, de `FlorinTodor/portafolio-respaldo`).
 
 El repo del portafolio es público, pero **no contiene el código de los proyectos
 privados** - sólo sus resúmenes, capturas y vídeos.
@@ -28,10 +30,13 @@ El sitio se sirve en **https://florintodor.dev**:
 
 - El dominio está registrado en name.com con los nameservers de Cloudflare (plan
   Free): los DNS se llevan en Cloudflare.
-- `florintodor.dev` es un *Custom Domain* del Worker (`routes` en
-  `wrangler.jsonc`): Cloudflare le pone su registro DNS y su certificado.
-- `www` redirige a la raíz: CNAME con proxy y una *Redirect Rule* de Cloudflare
-  (plantilla «Redirect from WWW to root»). No depende de GitHub.
+- `florintodor.dev` llega al Worker por una ruta (`florintodor.dev/*` en
+  `wrangler.jsonc`), con un registro A con proxy a `192.0.2.1` que nunca recibe
+  nada. No es un *Custom Domain* porque ese registro tiene que poder cambiarse:
+  en los partidos de LaLiga apunta a GitHub Pages (ver *Bloqueos de LaLiga*).
+- `www` redirige a la raíz: CNAME con proxy a `florintodor.github.io` y una
+  *Redirect Rule* de Cloudflare (plantilla «Redirect from WWW to root»), que
+  responde antes de que la petición llegue a GitHub.
 - `florintodor.github.io` (el repo se llama así) ya no publica la web: GitHub
   Pages sirve la rama `gh-pages`, que sólo manda cada ruta a la misma en
   florintodor.dev. Va **sin dominio propio** en Pages a propósito: con él, GitHub
@@ -42,6 +47,35 @@ El sitio se sirve en **https://florintodor.dev**:
 
 Si alguna vez se cambia el dominio, hay que tocar a la vez `routes` en
 `wrangler.jsonc`, `site:` y el `DOMINIO` de `worker/index.js` y del panel.
+
+## Bloqueos de LaLiga
+
+Durante los partidos de LaLiga los operadores españoles bloquean IPs de
+Cloudflare, y las de esta zona (188.114.96.5 y .97.5) caen casi todos los fines
+de semana. GitHub Pages no se bloquea, así que hay una copia de la web allí:
+
+- **La copia** está en la rama `gh-pages` de
+  [`portafolio-respaldo`](https://github.com/FlorinTodor/portafolio-respaldo),
+  con `florintodor.dev` como dominio. El despliegue la sustituye cada vez por
+  un único commit (`scripts/respaldo-pages.mjs` la prepara a partir de `dist/`).
+  Su 404 manda `/bugbounty/` y `/rutina/` a `florintodor.github.io`.
+- **El cambio** lo hace un cron del Worker cada minuto (`worker/respaldo.js`):
+  los sábados y domingos de 11:00 a 02:00 (hora de Madrid), y a cualquier hora
+  si [hayahora.futbol](https://hayahora.futbol/) ve bloqueada una IP de la zona
+  (hasta 30 minutos después de dejar de verla), la raíz pasa a los cuatro A de
+  GitHub sin proxy y `www` se queda sin proxy (GitHub hace la redirección). Se hace antes del partido
+  porque reaccionar llega tarde: las IPs de la zona caen a la vez que las
+  primeras, y los DNS guardan la dirección vieja hasta 5 minutos.
+- Necesita el secreto `CF_DNS_TOKEN` del Worker (Zona → DNS → Editar, sólo
+  `florintodor.dev`). La variable `RESPALDO` de `wrangler.jsonc` fuerza un lado
+  (`github` o `cloudflare`); con `auto` decide el cron. Cada cambio queda en la
+  tabla `respaldo_cambios` de la D1.
+- **Mientras sirve GitHub** no se apuntan visitas, no hay panel y no van las
+  cabeceras de `_headers` ni las 301 de `_redirects` (quedan las páginas que
+  redirigen de Astro).
+- **El certificado** de GitHub sólo se renueva mientras el dominio apunta allí.
+  `certificado.yml`, en el repo de la copia, lo revisa cada día y falla si no
+  está aprobado o le quedan menos de 20 días.
 
 ## Cloudflare y visitas
 

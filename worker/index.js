@@ -6,12 +6,16 @@
 //   /visitas/    el panel, tras Cloudflare Access (acceso.js)
 //   /media/*     vídeos por trozos, para Safari (rango.js)
 //   /bugbounty/*, /rutina/*   webs de GitHub Pages de esos repos (paginas-github.js)
+//
+// Y cada minuto, el cron que pasa el dominio a GitHub Pages en los partidos de
+// LaLiga y lo devuelve después (respaldo.js).
 
 import { accesoValido, pruebaLocal } from './acceso.js';
 import { esRedDeServidores } from './agente.js';
 import { desdeGithub, repoDePagina } from './paginas-github.js';
 import { conRango, SEGURIDAD } from './rango.js';
 import { registrar, registrarDescarga, tipoDescarga } from './registro.js';
+import { vigilar } from './respaldo.js';
 import panelHtml from './panel/index.html';
 import panelCss from './panel/panel.css';
 import panelJs from './panel/panel.js';
@@ -82,5 +86,9 @@ export default {
       return new Response(r.body, { status: r.status, headers });
     }
     return env.ASSETS.fetch(request);
+  },
+
+  async scheduled(evento, env) {
+    await vigilar(env, new Date(evento.scheduledTime));
   },
 };
