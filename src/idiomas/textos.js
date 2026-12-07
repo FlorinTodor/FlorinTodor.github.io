@@ -24,14 +24,14 @@ export const TEXTOS = {
     saltar: 'Saltar al contenido',
     profesion: 'Ingeniero informático',
     descripcionPersona:
-      'Ingeniero informático: desarrollo back-end en Python, sistemas Linux, ciberseguridad e inteligencia artificial aplicada. Creador de Radar España.',
+      'Ingeniero informático: inteligencia artificial aplicada (agentes, RAG y LLM en producción) en Python, ciberseguridad y sistemas Linux. Creador de Radar España.',
     universidad: 'Universidad de Granada',
     conocimientos: [
       'Linux', 'Docker', 'Ciberseguridad', 'ModSecurity', 'OWASP', 'Nginx', 'HAProxy',
       'Inteligencia artificial generativa', 'Neo4j', 'Grafos de conocimiento',
       'ENS', 'NIS2', 'DORA', 'Python', 'C++', 'Node.js', 'Cloudflare', 'Datos abiertos',
     ],
-    altOg: `${NOMBRE} - sistemas Linux, ciberseguridad e IA aplicada`,
+    altOg: `${NOMBRE} - IA aplicada, ciberseguridad y sistemas Linux`,
     tituloRss: 'Blog de Florin Todor',
 
     nav: {
@@ -69,12 +69,12 @@ export const TEXTOS = {
     },
 
     portada: {
-      titulo: `${NOMBRE} - Linux, ciberseguridad e IA`,
+      titulo: `${NOMBRE} - IA aplicada, ciberseguridad y Linux`,
       descripcion:
-        'Portafolio de Florin Emanuel Todor Gliga (Florín Todor), creador de Radar España: sistemas Linux y Docker, ciberseguridad e IA aplicada. Informática y ADE, UGR.',
-      titular: ['Construyo sistemas.', 'Y me aseguro de que ', 'aguanten', '.'],
+        'Portafolio de Florin Emanuel Todor Gliga (Florín Todor), creador de Radar España: IA aplicada (agentes, RAG y LLM en producción), ciberseguridad y sistemas Linux. Informática y ADE, UGR.',
+      titular: ['Construyo sistemas con IA.', 'Y me aseguro de que ', 'aguanten', '.'],
       entradilla:
-        'Soy Florin, de Motril. Trabajo como <strong>desarrollador back-end</strong> en Gestiona Sistemas, en Python y en remoto. Vengo del <strong>Doble Grado en Ingeniería Informática y ADE</strong> de la Universidad de Granada y ahora curso el <strong>Máster en Investigación en Ingeniería de Software y Sistemas Informáticos</strong> de la UNED. Me manejo sobre todo en <strong>sistemas Linux</strong>, <strong>ciberseguridad</strong> e <strong>IA aplicada</strong>. Mi proyecto más conocido es <a href="/proyectos/radar-espana/">Radar España</a>, un mapa de los trenes y las emergencias de España hecho con datos abiertos.',
+        'Soy Florin, de Motril. Trabajo en Gestiona Sistemas, en Python y en remoto, integrando <strong>modelos de lenguaje en producción</strong>. Vengo del <strong>Doble Grado en Ingeniería Informática y ADE</strong> de la Universidad de Granada y ahora curso el <strong>Máster en Investigación en Ingeniería de Software y Sistemas Informáticos</strong> de la UNED. Me manejo sobre todo en <strong>IA aplicada</strong> (agentes, RAG y automatización), <strong>ciberseguridad</strong> y <strong>sistemas Linux</strong>. Mi proyecto más conocido es <a href="/proyectos/radar-espana/">Radar España</a>, un mapa de los trenes y las emergencias de España hecho con datos abiertos.',
       verProyectos: 'Ver proyectos',
       escribeme: 'Escríbeme',
     },
@@ -84,7 +84,7 @@ export const TEXTOS = {
       parrafos: [
         'Estudié el <strong>Doble Grado en Ingeniería Informática y ADE</strong>, cinco años entre asignaturas de programación y de empresa. Además de la parte técnica entiendo cómo funciona una empresa por dentro, y eso ayuda a la hora de justificar decisiones.',
         'Donde mejor me manejo es en <strong>Linux y Docker</strong>. He montado una granja web con ocho servidores comparando cuatro balanceadores distintos, he puesto un WAF con ModSecurity delante de una aplicación vulnerable para ver qué bloqueaba de verdad, y he configurado HTTPS y cortafuegos con iptables sobre contenedores. Aparte de eso he tocado cosas bastante distintas: un e-commerce con Node y MongoDB, una app en Flutter con backend en Rails, realidad aumentada con OpenCV y varios proyectos en C++.',
-        'Desde septiembre de 2026 trabajo en <strong>Gestiona Sistemas</strong>, de back-end en Python. Si te encaja algo de lo que hay aquí, escríbeme.',
+        'Desde septiembre de 2026 trabajo en <strong>Gestiona Sistemas</strong>, en Python, integrando modelos de lenguaje en producción con usuarios reales. Si te encaja algo de lo que hay aquí, escríbeme.',
       ],
     },
 
@@ -363,14 +363,14 @@ export const TEXTOS = {
     saltar: 'Skip to content',
     profesion: 'Computer Engineer',
     descripcionPersona:
-      'Computer engineer: Python back-end development, Linux systems, cybersecurity and applied artificial intelligence. Creator of Radar España.',
+      'Computer engineer: applied artificial intelligence (agents, RAG and LLMs in production) in Python, cybersecurity and Linux systems. Creator of Radar España.',
     universidad: 'University of Granada',
     conocimientos: [
       'Linux', 'Docker', 'Cybersecurity', 'ModSecurity', 'OWASP', 'Nginx', 'HAProxy',
       'Generative artificial intelligence', 'Neo4j', 'Knowledge graphs',
       'ENS', 'NIS2', 'DORA', 'Python', 'C++', 'Node.js', 'Cloudflare', 'Open data',
     ],
-    altOg: `${NOMBRE} - Linux systems, cybersecurity and applied AI`,
+    altOg: `${NOMBRE} - applied AI, cybersecurity and Linux systems`,
     tituloRss: "Florin Todor's blog",
 
     nav: {
@@ -408,12 +408,12 @@ export const TEXTOS = {
     },
 
     portada: {
-      titulo: `${NOMBRE} - Linux, cybersecurity and AI`,
+      titulo: `${NOMBRE} - Applied AI, cybersecurity and Linux`,
       descripcion:
-        'Portfolio of Florin Emanuel Todor Gliga, creator of Radar España: Linux and Docker, cybersecurity and applied AI. Computer Engineering and Business, UGR.',
-      titular: ['I build systems.', 'And I make sure they ', 'hold up', '.'],
+        'Portfolio of Florin Emanuel Todor Gliga, creator of Radar España: applied AI (agents, RAG and LLMs in production), cybersecurity and Linux systems. Computer Engineering and Business, UGR.',
+      titular: ['I build systems with AI.', 'And I make sure they ', 'hold up', '.'],
       entradilla:
-        "I'm Florin, from Motril, in the south of Spain. I work as a <strong>back-end developer</strong> at Gestiona Sistemas, in Python and remotely. I come from a <strong>Double Degree in Computer Engineering and Business Administration</strong> at the University of Granada, and I'm now studying for a <strong>Master's in Research in Software Engineering and Computer Systems</strong> at UNED. I work mostly with <strong>Linux systems</strong>, <strong>cybersecurity</strong> and <strong>applied AI</strong>. My best-known project is <a href='/en/proyectos/radar-espana/'>Radar España</a>, a map of Spain's trains and emergencies built on open data.",
+        "I'm Florin, from Motril, in the south of Spain. I work at Gestiona Sistemas, in Python and remotely, putting <strong>language models into production</strong>. I come from a <strong>Double Degree in Computer Engineering and Business Administration</strong> at the University of Granada, and I'm now studying for a <strong>Master's in Research in Software Engineering and Computer Systems</strong> at UNED. I work mostly with <strong>applied AI</strong> (agents, RAG and automation), <strong>cybersecurity</strong> and <strong>Linux systems</strong>. My best-known project is <a href='/en/proyectos/radar-espana/'>Radar España</a>, a map of Spain's trains and emergencies built on open data.",
       verProyectos: 'See the projects',
       escribeme: 'Email me',
     },
@@ -423,7 +423,7 @@ export const TEXTOS = {
       parrafos: [
         "I studied a <strong>Double Degree in Computer Engineering and Business Administration</strong>: five years split between programming subjects and business ones. On top of the technical side I understand how a company works from the inside, and that helps when the time comes to justify a decision.",
         'Where I work best is <strong>Linux and Docker</strong>. I have built an eight-server web farm comparing four different load balancers, put a ModSecurity WAF in front of a deliberately vulnerable application to see what it really blocked, and set up HTTPS and iptables firewalls on containers. Beyond that I have worked on fairly different things: an e-commerce site with Node and MongoDB, a Flutter app with a Rails backend, augmented reality with OpenCV and several C++ projects.',
-        "Since September 2026 I have been working at <strong>Gestiona Sistemas</strong> as a Python back-end developer. If something here fits what you need, drop me a line.",
+        "Since September 2026 I have been working at <strong>Gestiona Sistemas</strong>, in Python, putting language models into production with real users. If something here fits what you need, drop me a line.",
       ],
     },
 

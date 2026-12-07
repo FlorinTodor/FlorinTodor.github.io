@@ -34,7 +34,7 @@ BLOG = {'es': RAIZ / 'src/content/blog', 'en': RAIZ / 'src/content/blog/en'}
 # texto de proyectos.json y proyectos.en.json, igual que la web.
 TEXTOS = {
     'es': {
-        'rol': ['Back-end (Python) · Linux', 'Ciberseguridad · IA aplicada'],
+        'rol': ['IA aplicada · Python', 'Ciberseguridad · Linux'],
         'formacion': ['Doble Grado en Ingeniería Informática y ADE',
                       'Universidad de Granada'],
         'meses': ['ene', 'feb', 'mar', 'abr', 'may', 'jun',
@@ -43,7 +43,7 @@ TEXTOS = {
         'minutos': '{} min de lectura',
     },
     'en': {
-        'rol': ['Back-end (Python) · Linux', 'Cybersecurity · Applied AI'],
+        'rol': ['Applied AI · Python', 'Cybersecurity · Linux'],
         'formacion': ['Double Degree in Computer Engineering and Business',
                       'University of Granada'],
         'meses': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
