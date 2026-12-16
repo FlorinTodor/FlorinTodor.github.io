@@ -109,9 +109,13 @@ de semana. GitHub Pages no se bloquea, así que hay una copia de la web allí:
   (`src/layouts/Base.astro` → `POST /_v`). Las descargas de PDF se apuntan en el
   servidor, también si llegan con el enlace directo. Todo va a la base de datos
   D1 `visitas-portafolio` (esquema en `migrations/`).
-- Sin cookies, sin nada guardado en el navegador y sin guardar la IP: la sesión
+- Sin cookies, sin nada guardado en el navegador y sin guardar la IP del visitante: la sesión
   es un SHA-256 de IP + User-Agent con una sal al azar por día que se borra al
   día siguiente. Se guarda la red (la operadora, o "OVH SAS") para apartar bots.
+- **Las visitas del dueño no se cuentan** (`worker/propias.js`): la IP desde la
+  que se abre el panel se apunta en la tabla `ips_propias`, y desde ella no se
+  guarda nada. Con una conexión nueva (otra red, o la operadora cambia la IP) hay
+  que abrir el panel una vez. A los 90 días sin abrirlo desde una IP, se olvida.
 - **Bots fuera:** por User-Agent, navegador automatizado, descargas de PDF desde
   redes de servidores alquilados (`worker/agente.js`; Microsoft, Amazon y Google
   no, por sus oficinas) y, en el panel, las ráfagas de varios PDF en menos de

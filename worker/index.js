@@ -14,6 +14,7 @@ import { accesoValido, pruebaLocal } from './acceso.js';
 import { esRedDeServidores } from './agente.js';
 import { desdeGithub, repoDePagina } from './paginas-github.js';
 import { conRango, SEGURIDAD } from './rango.js';
+import { apuntarPropia } from './propias.js';
 import { registrar, registrarDescarga, tipoDescarga } from './registro.js';
 import { vigilar } from './respaldo.js';
 import panelHtml from './panel/index.html';
@@ -39,8 +40,9 @@ const CABECERAS_PANEL = {
 const respuesta = (cuerpo, tipo, status = 200) =>
   new Response(cuerpo, { status, headers: { ...CABECERAS_PANEL, 'Content-Type': tipo } });
 
-async function visitas(request, env, url) {
-  if (!(pruebaLocal(request, env) || (await accesoValido(request, env)))) {
+async function visitas(request, env, ctx, url) {
+  const local = pruebaLocal(request, env);
+  if (!local && !(await accesoValido(request, env))) {
     return respuesta('Acceso restringido.\n', 'text/plain; charset=utf-8', 403);
   }
   switch (url.pathname) {
@@ -53,6 +55,8 @@ async function visitas(request, env, url) {
     case '/visitas/panel.js':
       return respuesta(panelJs, 'text/javascript; charset=utf-8');
     case '/visitas/datos': {
+      // En local no, o dejarían de apuntarse las visitas de prueba.
+      if (!local) ctx.waitUntil(apuntarPropia(env.DB, request).catch((e) => console.error('visitas: IP propia sin apuntar', e)));
       // Por lotes, para no pasar del límite de CPU del plan gratuito de Workers.
       const despues = Math.max(0, parseInt(url.searchParams.get('despues'), 10) || 0);
       const { results } = await env.DB.prepare(
@@ -73,7 +77,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/_v') return registrar(request, env, ctx);
-    if (url.pathname === '/visitas' || url.pathname.startsWith('/visitas/')) return visitas(request, env, url);
+    if (url.pathname === '/visitas' || url.pathname.startsWith('/visitas/')) return visitas(request, env, ctx, url);
     if (url.pathname.startsWith('/media/')) return conRango(request, env, tamanosMedia);
     if (repoDePagina(url.pathname)) return desdeGithub(request);
     if (tipoDescarga(url.pathname)) {

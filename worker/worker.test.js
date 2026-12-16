@@ -5,6 +5,7 @@ import { esBot, esRedDeServidores, navegador, sistema } from './agente.js';
 import { d1Falso } from './d1-falso.js';
 import { readFileSync } from 'node:fs';
 import { desdeGithub, REPOS, repoDePagina } from './paginas-github.js';
+import { apuntarPropia, esPropia, redDeIp } from './propias.js';
 import { conRango, leerRango } from './rango.js';
 import { filaDelNavegador, normalizarRuta, procedencia, registrar, registrarDescarga, tipoDescarga } from './registro.js';
 import { cambios, enVentana, IPS_GITHUB, IPS_ZONA, modoActual, modoDeseado, vigilar } from './respaldo.js';
@@ -180,6 +181,48 @@ test('registrarDescarga: desde un servidor alquilado se apunta como bot, con su 
   }), { cf: { country: 'CA', regionCode: 'QC', asOrganization: 'OVH SAS' } }), env);
   const fila = env.DB.sqlite.prepare('SELECT bot, red, ubicacion FROM visitas').get();
   assert.deepEqual({ ...fila }, { bot: 1, red: 'OVH SAS', ubicacion: 'CA-QC' });
+});
+
+// --- Visitas del dueño ---
+
+const desdeIp = (ip) => new Request('https://florintodor.dev/visitas/datos', { headers: { 'CF-Connecting-IP': ip } });
+
+test('propias: desde la IP que abre el panel no se guardan ni páginas ni descargas; desde otra, sí', async () => {
+  const env = { DB: d1Falso() };
+  const ahora = new Date('2026-12-16T10:00:00Z');
+  const cv = (ip) => Object.assign(new Request('https://florintodor.dev/CV_Florin_Emanuel_Todor_Gliga.pdf', {
+    headers: { 'CF-Connecting-IP': ip, 'User-Agent': CHROME_WIN },
+  }), { cf: {} });
+  await apuntarPropia(env.DB, desdeIp('203.0.113.7'), ahora);
+  assert.equal((await enviar(env, { t: 'p', r: '/' }, {}, ahora)).status, 204);
+  await enviar(env, { t: 'e', e: 'github', r: '/' }, { ua: SAFARI_IOS }, ahora);
+  await registrarDescarga(cv('203.0.113.7'), env, ahora);
+  assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM visitas').get().n, 0);
+  await enviar(env, { t: 'p', r: '/' }, { ip: '198.51.100.1' }, ahora);
+  await registrarDescarga(cv('198.51.100.1'), env, ahora);
+  assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM visitas').get().n, 2);
+});
+
+test('propias: a los 90 días sin abrir el panel la IP se olvida, y al abrirlo se renueva', async () => {
+  const DB = d1Falso();
+  const dia = (n) => new Date(Date.UTC(2026, 0, 1 + n));
+  await apuntarPropia(DB, desdeIp('203.0.113.7'), dia(0));
+  await apuntarPropia(DB, desdeIp('198.51.100.1'), dia(0));
+  await apuntarPropia(DB, desdeIp('203.0.113.7'), dia(60));
+  assert.equal(await esPropia(DB, desdeIp('203.0.113.7'), dia(100)), true);
+  assert.equal(await esPropia(DB, desdeIp('198.51.100.1'), dia(100)), false);
+  await apuntarPropia(DB, desdeIp('203.0.113.7'), dia(100));
+  assert.deepEqual(DB.sqlite.prepare('SELECT ip FROM ips_propias').all().map((x) => x.ip), ['203.0.113.7']);
+});
+
+test('propias: en IPv6 cuenta la conexión (/64), no el aparato; sin IP no hay nada que apuntar', async () => {
+  assert.equal(redDeIp('203.0.113.7'), '203.0.113.7');
+  assert.equal(redDeIp('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1:2::/64');
+  assert.equal(redDeIp('2001:0DB8:1:2::5'), '2001:db8:1:2::/64');
+  assert.equal(redDeIp('2001:db8::1'), '2001:db8:0:0::/64');
+  const DB = d1Falso();
+  await apuntarPropia(DB, new Request('https://florintodor.dev/visitas/datos'));
+  assert.equal(DB.sqlite.prepare('SELECT COUNT(*) AS n FROM ips_propias').get().n, 0);
 });
 
 // --- Access ---

@@ -1,12 +1,14 @@
 // Recoge las visitas: lo que manda la web desde el navegador (src/layouts/Base.astro)
 // y las descargas de PDF, que se apuntan en el propio servidor.
 //
-// No se guardan cookies, ni nada en el navegador, ni la IP. La sesión es un
+// No se guardan cookies, ni nada en el navegador, ni la IP (salvo las del dueño,
+// para no contar sus visitas: propias.js). La sesión es un
 // resumen (SHA-256) de la IP y el User-Agent con una sal al azar que cambia cada
 // día y se borra: sirve para unir las páginas de una misma visita, pero no para
 // seguir a nadie de un día para otro.
 
 import { esBot, esRedDeServidores, navegador, sistema } from './agente.js';
+import { esPropia } from './propias.js';
 
 export const EVENTOS = ['cv', 'correo', 'linkedin', 'github', 'memoria'];
 const MAX_CUERPO = 4096;
@@ -156,6 +158,7 @@ export async function registrar(request, env, ctx, ahora = new Date()) {
   }
   if (!(await dentroDelLimite(env, request))) return new Response(null, { status: 429 });
   ctx.waitUntil((async () => {
+    if (await esPropia(env.DB, request, ahora)) return;
     const sesion = await sesionDe(env.DB, request, ahora);
     if (d?.t === 's') {
       // Tiempo con la página a la vista: se queda el mayor de los avisos.
@@ -202,6 +205,7 @@ export async function registrarDescarga(request, env, ahora = new Date()) {
   const ua = request.headers.get('User-Agent') || '';
   if (esBot(ua, { servidor: true })) return;
   if (!(await dentroDelLimite(env, request))) return;
+  if (await esPropia(env.DB, request, ahora)) return;
   // Desde un servidor alquilado se apunta como bot, para poder revisarlo, pero
   // no sale en el panel. Las ráfagas de varios PDF las aparta el panel.
   const bot = esRedDeServidores(request.cf?.asOrganization) ? 1 : 0;
