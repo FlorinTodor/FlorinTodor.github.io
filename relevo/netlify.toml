@@ -1,4 +1,5 @@
 # Relevo de visitas (funciones/v.mjs). Se publica a mano, ver README.
+# Las rutas van desde la raíz del repo: es la base que toma Netlify.
 [build]
-  publish = "publico"
-  functions = "funciones"
+  publish = "relevo/publico"
+  functions = "relevo/funciones"
