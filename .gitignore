@@ -19,3 +19,4 @@ originales/
 worker/media.json
 __pycache__/
 respaldo/
+.netlify/

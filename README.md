@@ -70,9 +70,14 @@ de semana. GitHub Pages no se bloquea, así que hay una copia de la web allí:
   (`github` o `cloudflare`); con `auto` decide el cron. Cada cambio queda en la
   tabla `respaldo_cambios` de la D1.
 - **Las visitas de la copia** van a `v.florintodor.dev/_v`, el mismo Worker con un
-  nombre que no se mueve de Cloudflare. Sus IPs también se bloquean, así que
-  durante un bloqueo sólo llegan las de quien no lo sufre (fuera de España o con
-  otra operadora). Las descargas de PDF se apuntan ahí por el clic.
+  nombre que no se mueve de Cloudflare. Quien sufre el bloqueo no llega (caen
+  todas las IPs de Cloudflare): si no responde en 3 segundos, la página las manda
+  al relevo de Netlify (`relevo/`), que se las pasa al Worker con la IP, el país y
+  la región del visitante. De esas no se sabe la operadora. Las descargas de PDF
+  se apuntan por el clic.
+- **El relevo** no va en el despliegue: sólo se publica si cambia, con
+  `cd relevo && npx netlify-cli deploy --prod`. El Worker y Netlify comparten el
+  secreto `RELEVO_CLAVE`; sin él, el Worker no se cree la IP que le llega.
 - **Mientras sirve GitHub** no hay panel y no van las cabeceras de `_headers` ni
   las 301 de `_redirects` (quedan las páginas que redirigen de Astro).
 - **El certificado** de GitHub sólo se renueva mientras el dominio apunta allí.
@@ -203,6 +208,7 @@ scripts/generar-poster-demo-rutina.py  ← fotografía la demo embebida
 scripts/tapar-datos-personales.py   ← tapa el DNI/NIE de los certificados
 scripts/tamanos-media.mjs   ← (build) bytes de cada vídeo para servirlos por trozos
 scripts/cabeceras.mjs       ← (build) CSP de las páginas con el SHA-256 de cada script en línea
+relevo/                     ← función de Netlify que pasa las visitas al Worker durante los bloqueos
 worker/                     ← Worker de Cloudflare: recoge las visitas y sirve el panel de /visitas/
 migrations/                 ← esquema de la base de datos D1 de las visitas
 wrangler.jsonc              ← configuración de Cloudflare Workers

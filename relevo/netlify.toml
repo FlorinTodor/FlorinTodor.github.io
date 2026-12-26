@@ -1,0 +1,4 @@
+# Relevo de visitas (funciones/v.mjs). Se publica a mano, ver README.
+[build]
+  publish = "publico"
+  functions = "funciones"

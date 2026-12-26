@@ -14,6 +14,8 @@ const DOMINIO = 'florintodor.dev';
 // Donde manda las visitas la copia de GitHub Pages (scripts/respaldo-pages.mjs):
 // es este mismo Worker, con un nombre que no se mueve de Cloudflare.
 export const RECOGIDA = `v.${DOMINIO}`;
+// Y si tampoco llega ahí, por el bloqueo: el relevo de Netlify (relevo/).
+export const RELEVO = 'florintodor-visitas.netlify.app';
 export const EVENTOS = ['cv', 'correo', 'linkedin', 'github', 'memoria'];
 const MAX_CUERPO = 4096;
 // Una descarga repetida en este rato (el visor de PDF pide el fichero a trozos,
@@ -150,8 +152,34 @@ function mismoOrigen(request, url) {
   }
 }
 
+// Un aviso que trae el relevo de Netlify: la IP y el lugar son los del visitante,
+// que vienen en cabeceras, y no los del servidor de Netlify. Sin la clave se
+// quedan los de la conexión, para que nadie pueda inventárselos.
+async function desdeRelevo(request, env) {
+  const clave = request.headers.get('X-Relevo-Clave');
+  if (!clave || !env.RELEVO_CLAVE) return request;
+  const resumen = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const [a, b] = await Promise.all([resumen(clave), resumen(env.RELEVO_CLAVE)]);
+  if (a.reduce((dif, x, i) => dif | (x ^ b[i]), 0)) return request;
+  const headers = new Headers(request.headers);
+  headers.set('CF-Connecting-IP', request.headers.get('X-Relevo-IP') || '');
+  let region = '';
+  try {
+    region = decodeURIComponent(request.headers.get('X-Relevo-Region-Nombre') || '');
+  } catch { /* mal codificada: sin nombre */ }
+  const cf = {
+    country: request.headers.get('X-Relevo-Pais') || '', regionCode: request.headers.get('X-Relevo-Region') || '', region,
+  };
+  return { method: request.method, url: request.url, headers, cf, text: () => request.text() };
+}
+
 // POST /_v desde la web.
-export async function registrar(request, env, ctx, ahora = new Date()) {
+export async function registrar(peticion, env, ctx, ahora = new Date()) {
+  const request = await desdeRelevo(peticion, env);
+  return apuntar(request, env, ctx, ahora);
+}
+
+async function apuntar(request, env, ctx, ahora) {
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const sitio = sitioDe(new URL(request.url));
   if (!mismoOrigen(request, sitio)) return new Response(null, { status: 403 });

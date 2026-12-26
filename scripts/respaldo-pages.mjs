@@ -4,7 +4,7 @@
 // FlorinTodor/portafolio-respaldo.
 import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { RECOGIDA } from '../worker/registro.js';
+import { RECOGIDA, RELEVO } from '../worker/registro.js';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const SALIDA = new URL('../respaldo/', import.meta.url).pathname;
@@ -31,14 +31,15 @@ if (!html.includes('<head>')) throw new Error('404.html sin <head>: no hay dónd
 writeFileSync(pagina404, html.replace('<head>', `<head>${desvio}`));
 
 // Aquí tampoco hay quien recoja /_v: las visitas van al Worker por RECOGIDA, que
-// sigue en Cloudflare aunque el dominio esté en GitHub.
-const AVISO = "const recogida = '/_v';";
+// sigue en Cloudflare aunque el dominio esté en GitHub, o por RELEVO (Netlify) si
+// el visitante tiene bloqueado Cloudflare.
+const AVISO = "const vias = ['/_v'];";
 let paginas = 0;
 for (const nombre of readdirSync(SALIDA, { recursive: true })) {
   if (!nombre.endsWith('.html')) continue;
   const texto = readFileSync(join(SALIDA, nombre), 'utf8');
   if (!texto.includes(AVISO)) continue;
-  writeFileSync(join(SALIDA, nombre), texto.replace(AVISO, `const recogida = 'https://${RECOGIDA}/_v';`));
+  writeFileSync(join(SALIDA, nombre), texto.replace(AVISO, `const vias = ['https://${RECOGIDA}/_v', 'https://${RELEVO}/_v'];`));
   paginas += 1;
 }
 if (!paginas) throw new Error('ninguna página con el aviso de visitas: ¿ha cambiado src/layouts/Base.astro?');

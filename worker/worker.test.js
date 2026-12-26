@@ -149,6 +149,34 @@ test('registrar: la copia de GitHub manda a v.florintodor.dev y cuenta como la w
   assert.deepEqual(filas, [{ host: 'florintodor.dev', ruta: '/proyectos/unia' }, { host: 'florintodor.dev', ruta: 'cv: /' }]);
 });
 
+test('registrar: el relevo de Netlify trae la IP y el lugar del visitante, sólo con la clave', async () => {
+  const env = { DB: d1Falso(), RELEVO_CLAVE: 'secreta' };
+  const ahora = new Date('2026-12-26T18:00:00Z');
+  const mandar = async (cuerpo, clave, ip = '198.51.100.9') => {
+    const pendientes = [];
+    const r = peticion(cuerpo, { host: RECOGIDA, ip: '192.0.2.50' });
+    r.headers.set('X-Relevo-Clave', clave);
+    r.headers.set('X-Relevo-IP', ip);
+    r.headers.set('X-Relevo-Pais', 'FR');
+    r.headers.set('X-Relevo-Region', 'IDF');
+    r.headers.set('X-Relevo-Region-Nombre', encodeURIComponent('Île-de-France'));
+    const { status } = await registrar(r, env, { waitUntil: (p) => pendientes.push(p) }, ahora);
+    await Promise.all(pendientes);
+    return status;
+  };
+  assert.equal(await mandar({ t: 'p', v: 'vista-0003', r: '/' }, 'secreta'), 204);
+  await mandar({ t: 's', v: 'vista-0003', s: 7 }, 'secreta');
+  await mandar({ t: 'p', r: '/blog/' }, 'falsa');
+  const filas = env.DB.sqlite.prepare('SELECT host, ubicacion, region, segundos, sesion FROM visitas ORDER BY id').all();
+  assert.deepEqual(filas.map((f) => [f.host, f.ubicacion, f.region, f.segundos]),
+    [['florintodor.dev', 'FR-IDF', 'Île-de-France', 7], ['florintodor.dev', 'ES', '', null]]);
+  assert.notEqual(filas[0].sesion, filas[1].sesion);
+  // La IP del dueño tampoco cuenta por aquí.
+  await apuntarPropia(env.DB, peticion({}, { ip: '198.51.100.10' }), ahora);
+  await mandar({ t: 'p', r: '/' }, 'secreta', '198.51.100.10');
+  assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM visitas').get().n, 2);
+});
+
 test('sal: una por día, y la de ayer se borra', async () => {
   const env = { DB: d1Falso() };
   await enviar(env, { t: 'p', r: '/' }, {}, new Date('2026-11-12T10:00:00Z'));
