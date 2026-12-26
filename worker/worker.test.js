@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
 import { desdeGithub, REPOS, repoDePagina } from './paginas-github.js';
 import { apuntarPropia, esPropia, redDeIp } from './propias.js';
 import { conRango, leerRango } from './rango.js';
-import { filaDelNavegador, normalizarRuta, procedencia, registrar, registrarDescarga, tipoDescarga } from './registro.js';
-import { cambios, enVentana, IPS_GITHUB, IPS_ZONA, modoActual, modoDeseado, vigilar } from './respaldo.js';
+import { filaDelNavegador, normalizarRuta, procedencia, RECOGIDA, registrar, registrarDescarga, tipoDescarga } from './registro.js';
+import { cambios, IPS_GITHUB, IPS_ZONA, modoActual, modoDeseado, vigilar } from './respaldo.js';
 
 const CHROME_WIN = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36';
 const CHROME_ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36';
@@ -100,8 +100,8 @@ test('filaDelNavegador: página vista con país, región y pantalla; eventos só
 
 // --- Con la base de datos ---
 
-const peticion = (cuerpo, { origen = 'https://florintodor.dev', ip = '203.0.113.7', ua = CHROME_WIN } = {}) =>
-  Object.assign(new Request('https://florintodor.dev/_v', {
+const peticion = (cuerpo, { origen = 'https://florintodor.dev', ip = '203.0.113.7', ua = CHROME_WIN, host = 'florintodor.dev' } = {}) =>
+  Object.assign(new Request(`https://${host}/_v`, {
     method: 'POST', body: JSON.stringify(cuerpo),
     headers: { Origin: origen, 'CF-Connecting-IP': ip, 'User-Agent': ua },
   }), { cf: { country: 'ES' } });
@@ -137,6 +137,16 @@ test('registrar: rechaza otros orígenes, cuerpos enormes y lo que no es POST', 
   const get = await registrar(new Request('https://florintodor.dev/_v'), env, { waitUntil() {} });
   assert.equal(get.status, 405);
   assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM visitas').get().n, 0);
+});
+
+test('registrar: la copia de GitHub manda a v.florintodor.dev y cuenta como la web', async () => {
+  const env = { DB: d1Falso() };
+  const host = RECOGIDA;
+  assert.equal((await enviar(env, { t: 'p', v: 'vista-0002', r: '/proyectos/unia/' }, { host })).status, 204);
+  assert.equal((await enviar(env, { t: 'e', e: 'cv', r: '/', href: '/CV_X.pdf' }, { host })).status, 204);
+  assert.equal((await enviar(env, { t: 'p', r: '/' }, { host, origen: 'https://malo.example' })).status, 403);
+  const filas = env.DB.sqlite.prepare('SELECT host, ruta FROM visitas ORDER BY id').all().map((f) => ({ ...f }));
+  assert.deepEqual(filas, [{ host: 'florintodor.dev', ruta: '/proyectos/unia' }, { host: 'florintodor.dev', ruta: 'cv: /' }]);
 });
 
 test('sal: una por día, y la de ayer se borra', async () => {
@@ -389,28 +399,13 @@ test('wrangler.jsonc: el Worker va por delante en cada repo de GitHub Pages', ()
 
 // --- Respaldo en GitHub Pages (bloqueos de LaLiga) ---
 
-test('respaldo: la ventana de partidos va en hora de Madrid, con y sin horario de verano', () => {
-  // Noviembre: Madrid es UTC+1.
-  assert.equal(enVentana(new Date('2026-11-28T09:59:00Z')), false); // sábado 10:59
-  assert.equal(enVentana(new Date('2026-11-28T10:00:00Z')), true); // sábado 11:00
-  assert.equal(enVentana(new Date('2026-11-29T00:59:00Z')), true); // domingo 01:59
-  assert.equal(enVentana(new Date('2026-11-29T01:00:00Z')), false); // domingo 02:00
-  assert.equal(enVentana(new Date('2026-11-29T10:00:00Z')), true); // domingo 11:00
-  assert.equal(enVentana(new Date('2026-11-30T00:30:00Z')), true); // lunes 01:30
-  assert.equal(enVentana(new Date('2026-11-30T01:00:00Z')), false); // lunes 02:00
-  assert.equal(enVentana(new Date('2026-11-27T20:00:00Z')), false); // viernes 21:00
-  // Octubre: UTC+2.
-  assert.equal(enVentana(new Date('2026-10-17T08:59:00Z')), false); // sábado 10:59
-  assert.equal(enVentana(new Date('2026-10-17T09:00:00Z')), true); // sábado 11:00
-});
-
-test('respaldo: fuera de la ventana sólo pasa a GitHub con bloqueo, y aguanta 30 minutos', () => {
+test('respaldo: sólo pasa a GitHub con bloqueo, y aguanta 10 minutos', () => {
   const martes = new Date('2026-12-01T20:00:00Z');
   const hace = (min) => new Date(martes - min * 60_000);
   assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: null }).modo, 'cloudflare');
   assert.equal(modoDeseado({ ahora: martes, bloqueada: true, ultimoBloqueo: null }).modo, 'github');
-  assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: hace(29) }).modo, 'github');
-  assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: hace(31) }).modo, 'cloudflare');
+  assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: hace(9) }).modo, 'github');
+  assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: hace(11) }).modo, 'cloudflare');
   assert.equal(modoDeseado({ ahora: martes, bloqueada: true, ultimoBloqueo: null, forzado: 'cloudflare' }).modo, 'cloudflare');
   assert.equal(modoDeseado({ ahora: martes, bloqueada: false, ultimoBloqueo: null, forzado: 'github' }).modo, 'github');
 });
@@ -465,35 +460,39 @@ const ENV = (db, extra = {}) => ({ DB: db, CF_DNS_TOKEN: 'token', ZONA_ID: 'zona
 const MARTES = new Date('2026-12-01T20:00:00Z');
 const SABADO = new Date('2026-11-28T13:00:00Z');
 
-test('respaldo: el sábado a mediodía pasa a GitHub y lo apunta; si ya está, no toca nada', async () => {
+test('respaldo: un sábado sin bloqueo no se toca; con bloqueo pasa a GitHub y lo apunta', async () => {
   const db = d1Falso();
-  const cf = apiFalsa({ raiz: RAIZ_CF });
-  assert.deepEqual(await vigilar(ENV(db), SABADO, cf.pedir), { modo: 'github', cambiado: true, motivo: 'ventana de partidos' });
+  const sinPartido = apiFalsa({ raiz: RAIZ_CF });
+  assert.deepEqual(await vigilar(ENV(db), SABADO, sinPartido.pedir), { modo: 'cloudflare', cambiado: false });
+  assert.equal(sinPartido.lotes().length, 0);
+
+  const cf = apiFalsa({ raiz: RAIZ_CF, lista: `${IPS_ZONA[0]}\n` });
+  assert.deepEqual(await vigilar(ENV(db), SABADO, cf.pedir), { modo: 'github', cambiado: true, motivo: 'bloqueo' });
   assert.equal(cf.lotes().length, 1);
   assert.equal(cf.lotes()[0].posts.length, 3);
-  assert.deepEqual(db.sqlite.prepare('SELECT modo, motivo FROM respaldo_cambios').all().map((f) => ({ ...f })), [{ modo: 'github', motivo: 'ventana de partidos' }]);
+  assert.deepEqual(db.sqlite.prepare('SELECT modo, motivo FROM respaldo_cambios').all().map((f) => ({ ...f })), [{ modo: 'github', motivo: 'bloqueo' }]);
 
-  const gh = apiFalsa({ raiz: RAIZ_GH });
+  const gh = apiFalsa({ raiz: RAIZ_GH, lista: `${IPS_ZONA[0]}\n` });
   assert.deepEqual(await vigilar(ENV(db), SABADO, gh.pedir), { modo: 'github', cambiado: false });
   assert.equal(gh.lotes().length, 0);
   const latido = JSON.parse(db.sqlite.prepare("SELECT valor FROM respaldo WHERE clave = 'ultima_vigilancia'").get().valor);
-  assert.deepEqual(latido, { fecha: SABADO.toISOString(), antes: 'github', modo: 'github', motivo: 'ventana de partidos', bloqueada: false, lista: 'ok' });
+  assert.deepEqual(latido, { fecha: SABADO.toISOString(), antes: 'github', modo: 'github', motivo: 'bloqueo', bloqueada: true, lista: 'ok' });
 });
 
-test('respaldo: un bloqueo entre semana pasa a GitHub y vuelve cuando lleva 30 minutos sin verse', async () => {
+test('respaldo: un bloqueo entre semana pasa a GitHub y vuelve cuando lleva 10 minutos sin verse', async () => {
   const db = d1Falso();
   const bloqueo = apiFalsa({ raiz: RAIZ_CF, lista: `104.16.93.114\n${IPS_ZONA[1]}\n` });
   assert.equal((await vigilar(ENV(db), MARTES, bloqueo.pedir)).modo, 'github');
 
   const luego = (min) => new Date(MARTES.getTime() + min * 60_000);
   const sigue = apiFalsa({ raiz: RAIZ_GH, lista: '104.16.93.114\n' });
-  assert.deepEqual(await vigilar(ENV(db), luego(20), sigue.pedir), { modo: 'github', cambiado: false });
+  assert.deepEqual(await vigilar(ENV(db), luego(9), sigue.pedir), { modo: 'github', cambiado: false });
   const fin = apiFalsa({ raiz: RAIZ_GH, lista: '' });
-  assert.equal((await vigilar(ENV(db), luego(31), fin.pedir)).modo, 'cloudflare');
+  assert.equal((await vigilar(ENV(db), luego(11), fin.pedir)).modo, 'cloudflare');
   assert.deepEqual(fin.lotes()[0].deletes, [{ id: 'g1' }, { id: 'g2' }, { id: 'g3' }]);
 });
 
-test('respaldo: sin la lista de hayahora.futbol, entre semana se queda en Cloudflare', async () => {
+test('respaldo: sin la lista de hayahora.futbol se queda en Cloudflare', async () => {
   const db = d1Falso();
   const cf = apiFalsa({ raiz: RAIZ_CF, listaFalla: true });
   assert.deepEqual(await vigilar(ENV(db), MARTES, cf.pedir), { modo: 'cloudflare', cambiado: false });

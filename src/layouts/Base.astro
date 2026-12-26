@@ -327,10 +327,12 @@ const banderas = {
       <script is:inline>
         (() => {
           if (navigator.webdriver) return;
+          // En la copia de GitHub Pages es otra dirección: la cambia scripts/respaldo-pages.mjs.
+          const recogida = '/_v';
           const enviar = (datos) => {
             try {
               const cuerpo = new Blob([JSON.stringify(datos)], { type: 'text/plain' });
-              if (!navigator.sendBeacon('/_v', cuerpo)) fetch('/_v', { method: 'POST', body: cuerpo, keepalive: true }).catch(() => {});
+              if (!navigator.sendBeacon(recogida, cuerpo)) fetch(recogida, { method: 'POST', body: cuerpo, keepalive: true }).catch(() => {});
             } catch {}
           };
           const vista = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now();
@@ -364,7 +366,10 @@ const banderas = {
             if (!a) return;
             const href = a.getAttribute('href');
             const tipo = href.startsWith('mailto:') ? 'correo' : href.includes('linkedin.com') ? 'linkedin'
-              : href.includes('github.com') ? 'github' : null;
+              : href.includes('github.com') ? 'github'
+              // En la copia no hay Worker que apunte las descargas de PDF: se apunta el clic.
+              : recogida === '/_v' ? null
+              : /^\/CV_[\w-]+\.pdf$/.test(href) ? 'cv' : /^\/docs\/[\w-]+\.pdf$/.test(href) ? 'memoria' : null;
             if (tipo) enviar({ t: 'e', e: tipo, r: location.pathname, href });
           });
         })();

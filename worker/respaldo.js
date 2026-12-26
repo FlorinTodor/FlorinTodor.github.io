@@ -7,16 +7,16 @@
 // el despliegue) y este cron, cada minuto, decide a quién apuntan los DNS de
 // florintodor.dev y www.
 //
-// Esperar a ver el bloqueo no basta: las IPs de la zona caen entre 0 y 11
-// minutos después de las primeras, y los DNS guardan la dirección vieja hasta
-// 5 minutos. Por eso el cambio se hace ANTES, en la ventana de partidos:
-// sábados y domingos de 11:00 a 02:00 (hora de Madrid). En la temporada
-// 2026/27 los bloqueos empezaron entre las 13:36 y las 18:20 y acabaron hacia
-// las 00:30. Fuera de la ventana manda hayahora.futbol: si ve bloqueada una IP
-// de la zona, a GitHub hasta 30 minutos después de dejar de verla.
+// Sólo se cambia con un bloqueo de verdad: cuando hayahora.futbol ve bloqueada
+// una IP de la zona. No hay horario fijo: antes pasaba a GitHub todos los
+// sábados y domingos de 11:00 a 02:00, hubiera partido o no, y se perdían las
+// visitas. A cambio, al empezar un bloqueo la web puede no cargar unos 5 minutos
+// (los DNS guardan la dirección vieja hasta 300 s). La vuelta espera a que lleve
+// 10 minutos sin verse.
 //
-// Mientras sirve GitHub no se apuntan visitas, no hay panel y no van las
-// cabeceras de _headers.
+// Mientras sirve GitHub no hay panel y no van las cabeceras de _headers. Las
+// visitas se mandan a v.florintodor.dev, que sigue en Cloudflare (registro.js):
+// llegan las de quien no tenga bloqueada esa IP.
 //
 // RESPALDO (variable de wrangler.jsonc) fuerza un lado: "github" o "cloudflare".
 // Cualquier otro valor deja que decida el cron.
@@ -30,28 +30,14 @@ export const IPS_ZONA = ['188.114.96.5', '188.114.97.5'];
 // (ruta florintodor.dev/* en wrangler.jsonc). Es un rango reservado (RFC 5737).
 const SIN_ORIGEN = '192.0.2.1';
 const LISTA = 'https://hayahora.futbol/estado/blocked-any.txt';
-const MARGEN_MS = 30 * 60 * 1000;
+const MARGEN_MS = 10 * 60 * 1000;
 // TTL corto en GitHub para volver rápido; con proxy, Cloudflare lo fija en 300 s.
 const TTL_GITHUB = 60;
 
-const horaDeMadrid = (fecha) => {
-  const partes = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Madrid', weekday: 'short', hour: 'numeric', hourCycle: 'h23',
-  }).formatToParts(fecha);
-  const valor = (tipo) => partes.find((p) => p.type === tipo).value;
-  return { dia: valor('weekday'), hora: Number(valor('hour')) };
-};
-
-export function enVentana(fecha) {
-  const { dia, hora } = horaDeMadrid(fecha);
-  return (dia === 'Sat' && hora >= 11) || (dia === 'Sun' && (hora < 2 || hora >= 11)) || (dia === 'Mon' && hora < 2);
-}
-
 export function modoDeseado({ ahora, bloqueada, ultimoBloqueo, forzado }) {
   if (forzado === 'github' || forzado === 'cloudflare') return { modo: forzado, motivo: 'forzado con RESPALDO' };
-  if (enVentana(ahora)) return { modo: 'github', motivo: 'ventana de partidos' };
-  if (bloqueada) return { modo: 'github', motivo: 'bloqueo fuera de la ventana' };
-  if (ultimoBloqueo && ahora - ultimoBloqueo < MARGEN_MS) return { modo: 'github', motivo: 'bloqueo hace menos de 30 min' };
+  if (bloqueada) return { modo: 'github', motivo: 'bloqueo' };
+  if (ultimoBloqueo && ahora - ultimoBloqueo < MARGEN_MS) return { modo: 'github', motivo: 'bloqueo hace menos de 10 min' };
   return { modo: 'cloudflare', motivo: 'sin bloqueo' };
 }
 

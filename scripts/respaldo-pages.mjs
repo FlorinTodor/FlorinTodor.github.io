@@ -2,8 +2,9 @@
 // partidos de LaLiga (worker/respaldo.js). Es dist/ tal cual, menos lo que sólo
 // entiende Cloudflare. El despliegue la sube a la rama gh-pages del repo
 // FlorinTodor/portafolio-respaldo.
-import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { RECOGIDA } from '../worker/registro.js';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const SALIDA = new URL('../respaldo/', import.meta.url).pathname;
@@ -29,4 +30,17 @@ const desvio = `<script>if(/^\\/(bugbounty|rutina)(\\/|$)/.test(location.pathnam
 if (!html.includes('<head>')) throw new Error('404.html sin <head>: no hay dónde poner el desvío');
 writeFileSync(pagina404, html.replace('<head>', `<head>${desvio}`));
 
-console.log(`respaldo/: copia lista para GitHub Pages`);
+// Aquí tampoco hay quien recoja /_v: las visitas van al Worker por RECOGIDA, que
+// sigue en Cloudflare aunque el dominio esté en GitHub.
+const AVISO = "const recogida = '/_v';";
+let paginas = 0;
+for (const nombre of readdirSync(SALIDA, { recursive: true })) {
+  if (!nombre.endsWith('.html')) continue;
+  const texto = readFileSync(join(SALIDA, nombre), 'utf8');
+  if (!texto.includes(AVISO)) continue;
+  writeFileSync(join(SALIDA, nombre), texto.replace(AVISO, `const recogida = 'https://${RECOGIDA}/_v';`));
+  paginas += 1;
+}
+if (!paginas) throw new Error('ninguna página con el aviso de visitas: ¿ha cambiado src/layouts/Base.astro?');
+
+console.log(`respaldo/: copia lista para GitHub Pages (${paginas} páginas con visitas)`);

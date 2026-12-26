@@ -10,6 +10,10 @@
 import { esBot, esRedDeServidores, navegador, sistema } from './agente.js';
 import { esPropia } from './propias.js';
 
+const DOMINIO = 'florintodor.dev';
+// Donde manda las visitas la copia de GitHub Pages (scripts/respaldo-pages.mjs):
+// es este mismo Worker, con un nombre que no se mueve de Cloudflare.
+export const RECOGIDA = `v.${DOMINIO}`;
 export const EVENTOS = ['cv', 'correo', 'linkedin', 'github', 'memoria'];
 const MAX_CUERPO = 4096;
 // Una descarga repetida en este rato (el visor de PDF pide el fichero a trozos,
@@ -133,6 +137,9 @@ export function filaDelNavegador(d, { ua, cf, host, momento, sesion }) {
   return null;
 }
 
+// La web desde la que se aceptan avisos: la propia, y en RECOGIDA la del dominio.
+const sitioDe = (url) => (url.host === RECOGIDA ? new URL(`https://${DOMINIO}`) : url);
+
 function mismoOrigen(request, url) {
   const origen = request.headers.get('Origin');
   if (origen) return origen === url.origin;
@@ -146,8 +153,8 @@ function mismoOrigen(request, url) {
 // POST /_v desde la web.
 export async function registrar(request, env, ctx, ahora = new Date()) {
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  const url = new URL(request.url);
-  if (!mismoOrigen(request, url)) return new Response(null, { status: 403 });
+  const sitio = sitioDe(new URL(request.url));
+  if (!mismoOrigen(request, sitio)) return new Response(null, { status: 403 });
   const cuerpo = await request.text();
   if (cuerpo.length > MAX_CUERPO) return new Response(null, { status: 413 });
   let d;
@@ -170,7 +177,7 @@ export async function registrar(request, env, ctx, ahora = new Date()) {
       return;
     }
     const fila = filaDelNavegador(d, {
-      ua: request.headers.get('User-Agent') || '', cf: request.cf, host: url.host, momento: ahora.toISOString(), sesion,
+      ua: request.headers.get('User-Agent') || '', cf: request.cf, host: sitio.host, momento: ahora.toISOString(), sesion,
     });
     if (fila) await insertar(env.DB, fila);
   })().catch((e) => console.error('visitas: no se pudo guardar', e)));

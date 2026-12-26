@@ -35,7 +35,12 @@
   // Con Cloudflare es un A con proxy a 192.0.2.1, que nunca recibe nada: responde
   // el Worker. www no va aquí: es un CNAME con proxy y una Redirect Rule de
   // Cloudflare lo manda a la raíz.
-  "routes": [{ "pattern": "florintodor.dev/*", "zone_name": "florintodor.dev" }],
+  // v.florintodor.dev recoge las visitas de la copia de GitHub Pages: no cambia de
+  // lado, así que sí puede ser Custom Domain.
+  "routes": [
+    { "pattern": "florintodor.dev/*", "zone_name": "florintodor.dev" },
+    { "pattern": "v.florintodor.dev", "custom_domain": true }
+  ],
   // Cada minuto, el respaldo decide si el dominio va a Cloudflare o a GitHub Pages.
   // Necesita el secreto CF_DNS_TOKEN (Zona -> DNS -> Editar, sólo florintodor.dev).
   "triggers": { "crons": ["* * * * *"] },

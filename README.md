@@ -59,20 +59,22 @@ de semana. GitHub Pages no se bloquea, así que hay una copia de la web allí:
   con `florintodor.dev` como dominio. El despliegue la sustituye cada vez por
   un único commit (`scripts/respaldo-pages.mjs` la prepara a partir de `dist/`).
   Su 404 manda `/bugbounty/` y `/rutina/` a `florintodor.github.io`.
-- **El cambio** lo hace un cron del Worker cada minuto (`worker/respaldo.js`):
-  los sábados y domingos de 11:00 a 02:00 (hora de Madrid), y a cualquier hora
-  si [hayahora.futbol](https://hayahora.futbol/) ve bloqueada una IP de la zona
-  (hasta 30 minutos después de dejar de verla), la raíz pasa a los cuatro A de
-  GitHub sin proxy y `www` se queda sin proxy (GitHub hace la redirección). Se hace antes del partido
-  porque reaccionar llega tarde: las IPs de la zona caen a la vez que las
-  primeras, y los DNS guardan la dirección vieja hasta 5 minutos.
+- **El cambio** lo hace un cron del Worker cada minuto (`worker/respaldo.js`),
+  sólo cuando [hayahora.futbol](https://hayahora.futbol/) ve bloqueada una IP de
+  la zona, y lo deshace cuando lleva 10 minutos sin verla. La raíz pasa a los
+  cuatro A de GitHub sin proxy y `www` se queda sin proxy (GitHub hace la
+  redirección). No hay horario fijo: al empezar un bloqueo la web puede no cargar
+  unos 5 minutos, que es lo que los DNS guardan la dirección vieja.
 - Necesita el secreto `CF_DNS_TOKEN` del Worker (Zona → DNS → Editar, sólo
   `florintodor.dev`). La variable `RESPALDO` de `wrangler.jsonc` fuerza un lado
   (`github` o `cloudflare`); con `auto` decide el cron. Cada cambio queda en la
   tabla `respaldo_cambios` de la D1.
-- **Mientras sirve GitHub** no se apuntan visitas, no hay panel y no van las
-  cabeceras de `_headers` ni las 301 de `_redirects` (quedan las páginas que
-  redirigen de Astro).
+- **Las visitas de la copia** van a `v.florintodor.dev/_v`, el mismo Worker con un
+  nombre que no se mueve de Cloudflare. Sus IPs también se bloquean, así que
+  durante un bloqueo sólo llegan las de quien no lo sufre (fuera de España o con
+  otra operadora). Las descargas de PDF se apuntan ahí por el clic.
+- **Mientras sirve GitHub** no hay panel y no van las cabeceras de `_headers` ni
+  las 301 de `_redirects` (quedan las páginas que redirigen de Astro).
 - **El certificado** de GitHub sólo se renueva mientras el dominio apunta allí.
   `certificado.yml`, en el repo de la copia, lo revisa cada día y falla si no
   está aprobado o le quedan menos de 20 días.

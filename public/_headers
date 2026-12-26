@@ -29,3 +29,7 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /certificaciones/*.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Sólo recoge visitas (worker/registro.js), pero sirve también la web: fuera de los buscadores.
+https://v.florintodor.dev/*
+  X-Robots-Tag: noindex
