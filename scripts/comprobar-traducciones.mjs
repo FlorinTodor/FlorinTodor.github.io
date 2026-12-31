@@ -34,7 +34,7 @@ for (const k of enEn) if (!enEs.includes(k)) fallos.push(`textos.js: sobra en in
 // campo. Son las dos listas que crecen con el tiempo; las demás (competencias)
 // se tocan de una pieza.
 const LISTAS = [
-  { ruta: 'experiencia.entradas', campos: ['fecha', 'empresa', 'puesto', 'lugar', 'detalle', 'herramientas', 'logo'] },
+  { ruta: 'experiencia.entradas', campos: ['fecha', 'empresa', 'puesto', 'lugar', 'detalle', 'puntos', 'herramientas', 'logo'] },
   { ruta: 'formacion.entradas', campos: ['fecha', 'centro', 'titulo', 'detalle', 'enlaceTexto', 'logo'] },
 ];
 
@@ -48,6 +48,9 @@ for (const { ruta, campos } of LISTAS) {
   }
   es.forEach((entrada, i) => {
     for (const campo of campos) {
+      if (Array.isArray(entrada[campo]) && Array.isArray(en[i][campo]) && entrada[campo].length !== en[i][campo].length) {
+        fallos.push(`textos.js: ${ruta}[${i}].${campo} no tiene los mismos elementos en los dos idiomas`);
+      }
       if (entrada[campo] === undefined || en[i][campo] !== undefined) continue;
       fallos.push(`textos.js: ${ruta}[${i}] sin "${campo}" en inglés`);
     }
@@ -59,7 +62,7 @@ const { proyectos } = leer('proyectos.json');
 const proyectosEn = leer('proyectos.en.json').proyectos;
 const CAMPOS_PROYECTO = [
   'titulo', 'tituloSeo', 'resumen', 'descripcionSeo', 'destacados', 'contexto', 'autoria', 'memoriaContenido',
-  'cifras', 'pantallaTexto', 'apartados',
+  'cifras', 'pantallaTexto', 'apartados', 'lema', 'gancho', 'problema', 'solucion', 'pasos',
 ];
 
 for (const p of proyectos) {
@@ -78,6 +81,9 @@ for (const p of proyectos) {
   }
   if (tr.destacados && tr.destacados.length !== p.destacados.length) {
     fallos.push(`proyectos.en.json: ${p.id} tiene ${tr.destacados.length} destacados y el español ${p.destacados.length}`);
+  }
+  if (tr.pasos && p.pasos && tr.pasos.length !== p.pasos.length) {
+    fallos.push(`proyectos.en.json: ${p.id} tiene ${tr.pasos.length} pasos y el español ${p.pasos.length}`);
   }
   // Las cifras y los apartados son listas: una de menos se serviría en
   // español entera, porque la traducción sustituye el campo completo.

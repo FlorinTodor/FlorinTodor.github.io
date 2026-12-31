@@ -21,6 +21,14 @@
       "titulo": "Radar España - Trenes, metros y emergencias en un mapa",
       "tituloSeo": "Radar España (radarespaña.es): cómo está hecho",
       "resumen": "Mapa de los trenes, metros, tranvías y autobuses de España, cruzado con tráfico, terremotos, incendios, avisos meteorológicos, la red eléctrica y los avisos oficiales de protección civil. Reúne 53 fuentes de datos abiertos y un motor de reglas avisa de lo que merece atención. Está en producción en radarespaña.es y su presentación en X pasó de 200.000 visualizaciones.",
+      "gancho": "¿Por qué va tarde mi tren?",
+      "problema": "Estás en el andén, el tren no llega y nadie te dice qué pasa. Puede ser una avería, un incendio cerca de la vía, un temporal o un corte de luz. Esa información es pública, pero cada organismo publica la suya por su cuenta: hay que saber que existe, encontrarla y juntar las piezas.",
+      "solucion": "Un solo mapa de España que junta 53 fuentes de datos abiertos y enseña cada cosa en el sitio donde ocurre.",
+      "pasos": [
+        "Buscas tu tren y ves por dónde va, cuánto retraso lleva y qué paradas le quedan.",
+        "Sobre el mismo mapa aparecen los incendios, los terremotos, el tráfico y los avisos de emergencia.",
+        "Si un tren se queda parado en plena vía o un retraso se dispara, lo detecta y avisa sin que nadie esté mirando."
+      ],
       "descripcionSeo": "Cómo está hecho Radar España, el mapa de trenes y emergencias de radarespaña.es: 53 fuentes de datos abiertos, caché en Cloudflare, Docker y seguridad.",
       "cifras": [
         {
@@ -106,6 +114,14 @@
       "titulo": "Unia - Asistente bancario por voz y por texto",
       "tituloSeo": "Unia: asistente bancario con IA generativa",
       "resumen": "Asistente bancario por voz o por escrito para el reto «Habla con tu dinero» de la Cátedra Unicaja (UGR): consulta el saldo, responde preguntas libres sobre los movimientos, dibuja gráficos y prepara Bizum. El modelo propone y el servidor decide: sin el código que llega al móvil no se mueve dinero.",
+      "gancho": "¿Y si no ves bien la app del banco?",
+      "problema": "Las apps de los bancos están llenas de menús, letra pequeña y pasos. Para quien ve mal, es mayor o no se maneja con el móvil, algo tan simple como saber cuánto gastó en luz este mes acaba en una llamada, una visita a la oficina o pedirle el favor a un familiar.",
+      "solucion": "Un asistente al que le hablas como a una persona y te contesta en voz alta.",
+      "pasos": [
+        "Le preguntas lo que quieras de tus cuentas y te responde con la cifra o con un gráfico.",
+        "Prepara un Bizum o desbloquea una tarjeta si se lo pides con tus palabras.",
+        "La inteligencia artificial nunca mueve el dinero por su cuenta: sin tu confirmación, con un código o la huella, no pasa nada."
+      ],
       "descripcionSeo": "Asistente bancario con IA por voz y por texto: NL→SQL seguro, gráficos que decide el modelo, Bizum con código OTP y arquitectura hexagonal. Código abierto.",
       "destacados": [
         "Agente con tool calling escrito a mano, sin frameworks: ocho herramientas y hasta seis rondas por pregunta",
@@ -152,6 +168,14 @@
       "titulo": "rutina-export - Tus datos de salud a Notion sin suscripciones",
       "tituloSeo": "rutina-export: Health Connect y Hevy a Notion, gratis",
       "resumen": "App Android y canalización que sacan pasos, sueño, composición corporal y entrenos de Health Connect, Samsung Health, FitDays y Hevy, y los llevan solos a Notion y a un dashboard web, sin pagar la suscripción que cobran las apps del ramo.",
+      "gancho": "Tu salud, repartida en cuatro apps",
+      "problema": "El reloj guarda los pasos, la báscula el peso y otra app los entrenos. Cada una enseña su trozo y ninguna conserva todo tu historial, así que no puedes ver si duermes peor cuando entrenas más. Las apps que lo juntan cobran una suscripción por unos datos que ya son tuyos.",
+      "solucion": "Tus datos se recogen solos, se guardan para siempre y se ven juntos en un panel.",
+      "pasos": [
+        "El móvil los envía en segundo plano, incluso con la pantalla bloqueada: no hay que acordarse de nada.",
+        "Un panel enseña cómo vas en fuerza, actividad y cuerpo, con tus récords y tus semanas comparadas.",
+        "Los días mal medidos se detectan y no cuentan, para que las medias no te engañen."
+      ],
       "descripcionSeo": "Exporta Health Connect, Samsung Health, FitDays y Hevy a Notion y a un dashboard, automáticamente y sin suscripción. App Android propia instalada por ADB.",
       "destacados": [
         "El permiso READ_HEALTH_DATA_IN_BACKGROUND es gratis: lo que gatea la automatización es la revisión de Play Store para apps de salud, y una app instalada por ADB no pasa por ella",
@@ -190,6 +214,14 @@
       "titulo": "Ciber-AsesorIA/ST - Motor de evaluación de cumplimiento normativo",
       "tituloSeo": "Ciber-AsesorIA: cumplimiento ENS, NIS2 y DORA",
       "resumen": "Trabajo de Fin de Grado: motor que, dado el perfil de una empresa y un control legislativo, infiere de forma determinista qué requisitos técnicos le exigen ENS, NIS2 y DORA, y conduce una auditoría conversacional que emite un veredicto trazable con puntuación.",
+      "gancho": "¿Qué leyes de ciberseguridad le tocan a mi empresa?",
+      "problema": "A muchas empresas les afectan varias normas de ciberseguridad a la vez: ENS, NIS2 y DORA. Se solapan, unas exigen más que otras y están escritas para juristas. Saber qué te toca suele significar pagar una consultoría o leerse cientos de artículos sin estar seguro de haberlo entendido.",
+      "solucion": "Un asesor que lee las tres normas por ti y te dice qué te exigen y cómo vas.",
+      "pasos": [
+        "Describes tu empresa y, si dos normas piden lo mismo, se queda con la más exigente para que no te quedes corto.",
+        "Te lo pregunta en lenguaje de negocio, requisito a requisito, sin palabras legales.",
+        "Acabas con una nota del 1 al 10 y el motivo de cada punto, para saber qué arreglar y poder justificarlo."
+      ],
       "descripcionSeo": "TFG: motor que infiere de forma determinista qué le exigen ENS, NIS2 y DORA a una empresa y conduce una auditoría con veredicto trazable.",
       "destacados": [
         "Principio de Máximos resuelto en Cypher sobre Neo4j: para cada control selecciona la exigencia más restrictiva entre los tres marcos, combinando suelos, refuerzos y exclusiones",
@@ -279,6 +311,14 @@
       "titulo": "Bold Burger - Caso de estudio UX de una web de comida rápida",
       "tituloSeo": "Bold Burger: caso de estudio UX/UI con Figma y Figma Make",
       "resumen": "Caso de estudio completo, de la investigación con usuarios al prototipo funcional. Partimos de auditar la web de Goiko y el rediseño le da la vuelta al trabajo que se le pide a quien tiene alergias: en vez de buscar en un PDF aparte lo que no puede comer, filtra al entrar y la carta le enseña sólo lo que sí puede.",
+      "gancho": "¿Qué puedo pedir si tengo alergia?",
+      "problema": "Con una alergia, pedir en la web de un restaurante es un trabajo: abrir la carta, buscar un PDF de alérgenos escondido y cruzar los dos plato por plato. Es lento, es fácil equivocarse y un error puede acabar en urgencias. Muchos prefieren no pedir.",
+      "solucion": "La web pregunta primero por tus alergias y sólo entonces enseña la carta.",
+      "pasos": [
+        "Marcas lo que no puedes tomar, entre los 14 alérgenos oficiales de la UE, antes de ver un solo plato.",
+        "La carta se rehace al momento y sólo quedan los platos que sí puedes pedir.",
+        "El diseño parte de estudiar una web real y a sus usuarios, y se puede probar en el prototipo."
+      ],
       "descripcionSeo": "Caso de estudio UX/UI: investigación, personas, wireframes, design system atómico en Figma y prototipo React generado con Figma Make, evaluado con SUS, A/B testing y eye tracking.",
       "destacados": [
         "El patrón filter-first como decisión de diseño: el filtro de alérgenos va antes de la carta, no escondido en otra sección, y el menú se recalcula por intersección sobre los 14 alérgenos oficiales de la UE",
@@ -318,6 +358,7 @@
       "id": "tienda-online",
       "destacado": true,
       "titulo": "Tienda online full-stack",
+      "lema": "Una tienda que funciona de principio a fin: buscas, te registras y llenas el carrito",
       "resumen": "E-commerce completo con backend Express + MongoDB, API REST autenticada, frontend en React y despliegue containerizado con Caddy como reverse proxy.",
       "destacados": [
         "API REST con rutas separadas para tienda, usuarios y API pública",
@@ -352,6 +393,7 @@
       "id": "waf-modsecurity",
       "destacado": true,
       "titulo": "WAF con ModSecurity y OWASP CRS sobre Docker",
+      "lema": "Un filtro que para los ataques antes de que lleguen a la web, y cuánto la frena",
       "resumen": "Web Application Firewall con reglas OWASP CRS delante de OWASP Juice Shop, una tienda vulnerable a propósito, con el coste en rendimiento medido por escenarios.",
       "destacados": [
         "Nginx + ModSecurity v3 + OWASP Core Rule Set en contenedor dedicado",
@@ -382,6 +424,7 @@
       "id": "granja-web",
       "destacado": true,
       "titulo": "Granja web de altas prestaciones",
+      "lema": "Ocho servidores repartiéndose las visitas, y cuatro formas de repartirlas comparadas",
       "resumen": "Diseño, despliegue y evaluación de una granja web escalable: balanceo de carga comparado entre cuatro tecnologías, TLS, cortafuegos y benchmarking.",
       "destacados": [
         "Comparativa empírica de Nginx, HAProxy, Traefik y Envoy como balanceadores",
@@ -563,6 +606,7 @@
       "destacado": false,
       "titulo": "Clasificador automático de idiomas por bigramas",
       "tituloSeo": "Clasificador de idiomas por bigramas en C++",
+      "lema": "Le das un texto y adivina en qué idioma está escrito",
       "resumen": "Sistema en C++ que modela cada idioma por la frecuencia de sus pares de caracteres y clasifica un texto desconocido midiendo su distancia a los modelos conocidos.",
       "destacados": [
         "Modelo de idioma como perfil de bigramas, serializado a un formato .bgr propio",

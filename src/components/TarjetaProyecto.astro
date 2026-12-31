@@ -12,8 +12,12 @@ import { hayVideo, videoDe, hayDemo, buscarCartel, DEMOS_INTERACTIVAS } from '..
 import { t } from '../idiomas/textos.js';
 import { enlace, recurso } from '../idiomas/rutas.js';
 
-const { p, idioma = 'es', destacado = false, etiquetas = 3 } = Astro.props;
+const { p, idioma = 'es', ancha = false } = Astro.props;
 const T = t(idioma).tarjeta;
+// «Radar España - Trenes, metros y emergencias en un mapa»: el nombre y su lema.
+// Un `lema` propio manda y, sin ninguno, se usa el resumen. El detalle técnico se queda en la ficha.
+const [nombre, ...cola] = p.titulo.split(' - ');
+const lema = p.lema || (cola.length ? cola.join(' - ').replace(/^./, (c) => c.toUpperCase()) : null);
 const video = hayVideo(p.id);
 const nombreVideo = videoDe(p.id, idioma);
 // Las demos que se juegan en la página y los prototipos que viven fuera no
@@ -22,9 +26,9 @@ const interactiva = DEMOS_INTERACTIVAS.includes(p.id);
 const cartel = !video && (interactiva || p.prototipo) ? buscarCartel(p.id, idioma) : null;
 ---
 
-<article class={`tarjeta-proyecto ${destacado ? 'destacado' : ''}`}>
+<article class={`tarjeta-proyecto ${ancha ? 'ancha' : ''}`}>
   {video && (
-    <div class="miniatura">
+    <div class="miniatura" data-demo={p.id}>
       <video
         src={recurso(`media/${nombreVideo}.mp4`)}
         poster={recurso(`media/poster/${nombreVideo}.jpg`)}
@@ -33,7 +37,7 @@ const cartel = !video && (interactiva || p.prototipo) ? buscarCartel(p.id, idiom
     </div>
   )}
   {cartel && (
-    <div class="miniatura">
+    <div class="miniatura" data-demo={p.id}>
       <img
         class="cartel"
         src={recurso(cartel)}
@@ -46,16 +50,14 @@ const cartel = !video && (interactiva || p.prototipo) ? buscarCartel(p.id, idiom
   )}
   <div class="cuerpo">
     <h3>
-      <a class="enlace-tarjeta" href={enlace(idioma, `proyectos/${p.id}/`)}>{p.titulo}</a>
+      <a class="enlace-tarjeta" href={enlace(idioma, `proyectos/${p.id}/`)}>{nombre}</a>
     </h3>
-    <p>{p.resumen}</p>
-    <div class="pie">
-      {p.privado && <span class="etiqueta ambar">{T.privado}</span>}
-      {p.stack.slice(0, etiquetas).map((x) => <span class="etiqueta">{x}</span>)}
-    </div>
+    <p class="lema">{lema || p.resumen}</p>
+    <p class="tecnica">
+      {p.privado && <span class="privado">{T.privado}</span>}
+      {p.stack.slice(0, 3).join(', ')}
+    </p>
     <div class="enlaces-tarjeta">
-      {/* Los privados ya llevan su etiqueta ámbar en el pie: repetir aquí un
-          enlace a la propia tarjeta no aporta nada. */}
       {p.web && <a href={p.web} target="_blank" rel="noopener">{T.web}</a>}
       {!p.privado && <a href={p.repo} target="_blank" rel="noopener">{T.codigo}</a>}
       {p.memoria && (

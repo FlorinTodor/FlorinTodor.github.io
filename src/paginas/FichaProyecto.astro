@@ -26,8 +26,7 @@ const hayDemo = hayVideo || !!gif || conDemo;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 
 // Un proyecto que está en producción (`web`) enseña su grabación como una
-// pantalla de navegador, a mitad de la ficha: después de contar qué hace y
-// antes de cómo está hecho. El dominio se escribe tal cual (con su ñ): new
+// pantalla de navegador, a todo el ancho bajo la cabecera. El dominio se escribe tal cual (con su ñ): new
 // URL() lo devolvería en punycode.
 const dominio = p.web ? p.web.replace(/^https?:\/\//, '').replace(/\/$/, '') : null;
 const pantalla = !!p.web && hayVideo;
@@ -167,10 +166,9 @@ if (presentacion) {
   descripcion={p.descripcionSeo || p.resumen}
   imagenOg={idioma === 'en' ? `img/og/en/${p.id}.jpg` : `img/og/${p.id}.jpg`}
   altOg={F.altOg(p.titulo)}
-  conLateral={false}
   esquemaExtra={esquema}
 >
-  <div style="max-width:1080px;margin:0 auto">
+  <div class="ficha">
     <a class="volver" href={`${enlace(idioma)}#proyectos`}>{F.volver}</a>
 
     <header class={presentacion ? 'cabecera-proyecto con-presentacion' : 'cabecera-proyecto'}>
@@ -217,8 +215,7 @@ if (presentacion) {
       )}
     </header>
 
-    <div class="columnas-proyecto">
-      <div>
+    <div class="demo-ancha">
         {/* ---------- vídeo ----------
             Casi todas las demos son grabaciones de pantalla sin sonido, y van en
             bucle y silenciadas. La que trae audio (una narración, la voz del
@@ -229,7 +226,7 @@ if (presentacion) {
               <h2>{p.prototipo ? F.tituloPrototipo : F.demostracion}</h2><div class="linea"></div>
             </div>
             {p.prototipo && <p style="color:var(--texto-suave)">{F.introPrototipo}</p>}
-            <div class="marco-media">
+            <div class="marco-media" style={`view-transition-name:demo-${p.id}`}>
               {hayVideo ? (
                 <video
                   src={recurso(`media/${nombreVideo}.mp4`)}
@@ -245,6 +242,35 @@ if (presentacion) {
           </section>
         )}
 
+        {/* ---------- la web en producción ----------
+            La grabación va dentro de un marco de navegador con su dirección,
+            que enlaza a la web de verdad. Se reproduce sola, sin sonido,
+            mientras está a la vista (ver el script del final). */}
+        {pantalla && (
+          <section id="demo">
+            <div class="titulo-seccion"><h2>{F.tituloPantalla}</h2><div class="linea"></div></div>
+            {p.pantallaTexto && <p style="color:var(--texto-suave)">{p.pantallaTexto}</p>}
+            <div class="pantalla" style={`view-transition-name:demo-${p.id}`}>
+              <div class="pantalla-barra">
+                <span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span>
+                <a class="direccion" href={p.web} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 14.5v-6A1.5 1.5 0 0 1 3.5 7H4Zm2 0h4V5a2 2 0 1 0-4 0v2Z"/></svg>
+                  <span>{dominio}</span>
+                </a>
+              </div>
+              <video
+                src={recurso(`media/${nombreVideo}.mp4`)}
+                poster={recurso(`media/poster/${nombreVideo}.jpg`)}
+                aria-label={F.demostracionAlt(p.titulo)}
+                controls muted loop playsinline preload="none"></video>
+            </div>
+          </section>
+        )}
+
+    </div>
+
+    <div class="columnas-proyecto">
+      <div>
         {/* ---------- demos interactivas ---------- */}
         {p.id === 'ciber-asesoria' && (
           <section id={hayVideo || gif ? undefined : 'demo'}>
@@ -269,31 +295,6 @@ if (presentacion) {
             {p.destacados.map((d) => <li>{d}</li>)}
           </ul>
         </section>
-
-        {/* ---------- la web en producción ----------
-            La grabación va dentro de un marco de navegador con su dirección,
-            que enlaza a la web de verdad. Se reproduce sola, sin sonido,
-            mientras está a la vista (ver el script del final). */}
-        {pantalla && (
-          <section id="demo">
-            <div class="titulo-seccion"><h2>{F.tituloPantalla}</h2><div class="linea"></div></div>
-            {p.pantallaTexto && <p style="color:var(--texto-suave)">{p.pantallaTexto}</p>}
-            <div class="pantalla">
-              <div class="pantalla-barra">
-                <span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span>
-                <a class="direccion" href={p.web} target="_blank" rel="noopener">
-                  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 14.5v-6A1.5 1.5 0 0 1 3.5 7H4Zm2 0h4V5a2 2 0 1 0-4 0v2Z"/></svg>
-                  <span>{dominio}</span>
-                </a>
-              </div>
-              <video
-                src={recurso(`media/${nombreVideo}.mp4`)}
-                poster={recurso(`media/poster/${nombreVideo}.jpg`)}
-                aria-label={F.demostracionAlt(p.titulo)}
-                controls muted loop playsinline preload="none"></video>
-            </div>
-          </section>
-        )}
 
         {/* ---------- cómo está hecho ----------
             Tarjetas cortas por tema (seguridad, caché, despliegue...): lo que

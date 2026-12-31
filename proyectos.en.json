@@ -18,6 +18,14 @@
       "titulo": "Radar España - Trains, metros and emergencies on one map",
       "tituloSeo": "Radar España (radarespaña.es): how it's built",
       "resumen": "A map of Spain's trains, metros, trams and buses, overlaid with traffic, earthquakes, wildfires, weather warnings, the power grid and official civil protection alerts. It brings together 53 open data sources, and a rule engine flags what deserves attention. It runs in production at radarespaña.es, and its launch post on X passed 200,000 views.",
+      "gancho": "Why is my train late?",
+      "problema": "You're on the platform, the train isn't coming and nobody tells you what is going on. It could be a breakdown, a wildfire near the track, a storm or a power cut. That information is public, but each agency publishes its own separately: you have to know it exists, find it and put the pieces together.",
+      "solucion": "A single map of Spain that brings 53 open data sources together and shows each thing where it happens.",
+      "pasos": [
+        "You look up your train and see where it is, how late it is running and which stops are left.",
+        "Wildfires, earthquakes, traffic and emergency alerts appear on the same map.",
+        "If a train stops in the middle of the line or a delay shoots up, it notices and raises an alert with nobody watching."
+      ],
       "descripcionSeo": "How Radar España is built, the map of Spain's trains and emergencies at radarespaña.es: 53 open data sources, Cloudflare caching, Docker and security.",
       "cifras": [
         {
@@ -86,6 +94,14 @@
       "titulo": "Unia - Voice and text banking assistant",
       "tituloSeo": "Unia: generative AI banking assistant",
       "resumen": "A banking assistant you can talk or write to, built for the «Habla con tu dinero» (Talk to your money) challenge from the Unicaja Chair at the University of Granada. It checks your balance, answers free-form questions about your transactions, draws charts and prepares Bizum transfers. The model proposes and the server decides: no money moves without the code sent to your phone.",
+      "gancho": "What if you can't see your banking app well?",
+      "problema": "Banking apps are full of menus, small print and steps. For someone with poor eyesight, an older person or anyone not at ease with a phone, something as simple as finding out what they spent on electricity this month ends in a call, a trip to the branch or a favour from a relative.",
+      "solucion": "An assistant you talk to like a person, and that answers out loud.",
+      "pasos": [
+        "Ask anything about your accounts and it replies with the figure or a chart.",
+        "It prepares a Bizum transfer or unblocks a card when you ask in your own words.",
+        "The AI never moves money by itself: without your confirmation, by code or fingerprint, nothing happens."
+      ],
       "descripcionSeo": "AI banking assistant by voice and text: safe NL→SQL, charts chosen by the model, OTP-confirmed Bizum transfers and hexagonal architecture. Open source.",
       "categorias": [
         "AI",
@@ -111,6 +127,14 @@
       "titulo": "Ciber-AsesorIA/ST - Regulatory compliance assessment engine",
       "tituloSeo": "Ciber-AsesorIA: ENS, NIS2 and DORA compliance",
       "resumen": "Bachelor's thesis: an engine that, given a company profile and a legislative control, deterministically infers which technical requirements ENS, NIS2 and DORA impose on it, and runs a conversational audit that issues a traceable, scored verdict.",
+      "gancho": "Which cybersecurity laws apply to my company?",
+      "problema": "Many companies fall under several cybersecurity regulations at once: ENS, NIS2 and DORA. They overlap, some demand more than others and they are written for lawyers. Finding out what applies to you usually means paying a consultant or reading hundreds of articles without being sure you understood them.",
+      "solucion": "An adviser that reads all three for you and tells you what they demand and how you are doing.",
+      "pasos": [
+        "You describe your company and, when two rules ask for the same thing, it keeps the stricter one so you never fall short.",
+        "It asks in business language, requirement by requirement, with no legal wording.",
+        "You end up with a score from 1 to 10 and the reason behind each point, so you know what to fix and can justify it."
+      ],
       "descripcionSeo": "Bachelor's thesis: an engine that deterministically infers what ENS, NIS2 and DORA require of a company and runs an audit with a traceable verdict.",
       "categorias": [
         "AI",
@@ -166,6 +190,14 @@
       "titulo": "Bold Burger - A UX case study of a fast-food website",
       "tituloSeo": "Bold Burger: a UX/UI case study with Figma and Figma Make",
       "resumen": "A full case study, from user research to a working prototype. We started by auditing Goiko's website, and the redesign flips the work asked of anyone with food allergies: instead of hunting through a separate PDF for what they cannot eat, they filter on arrival and the menu shows only what they can.",
+      "gancho": "What can I order with my allergy?",
+      "problema": "With an allergy, ordering from a restaurant's website is hard work: open the menu, hunt for a hidden allergen PDF and cross-check the two dish by dish. It is slow, it is easy to get wrong and a mistake can end in A&E. Many people would rather not order.",
+      "solucion": "The site asks about your allergies first, and only then shows the menu.",
+      "pasos": [
+        "You pick what you can't have, from the EU's 14 official allergens, before seeing a single dish.",
+        "The menu is rebuilt on the spot and only the dishes you can order are left.",
+        "The design starts from studying a real website and its users, and you can try it in the prototype."
+      ],
       "descripcionSeo": "A UX/UI case study: research, personas, wireframes, an atomic design system in Figma and a React prototype generated with Figma Make, evaluated with SUS, A/B testing and eye tracking.",
       "destacados": [
         "Filter-first as a design decision: the allergen filter comes before the menu rather than being buried in another section, and the menu is recomputed by intersection over the 14 official EU allergens",
@@ -186,6 +218,7 @@
     },
     "tienda-online": {
       "titulo": "Full-stack online shop",
+      "lema": "A shop that works end to end: search, sign up and fill your cart",
       "resumen": "A complete e-commerce site with an Express + MongoDB backend, an authenticated REST API, a React frontend and a containerised deployment with Caddy as the reverse proxy.",
       "categorias": [
         "Web development",
@@ -203,6 +236,7 @@
     },
     "waf-modsecurity": {
       "titulo": "WAF with ModSecurity and the OWASP CRS on Docker",
+      "lema": "A filter that stops attacks before they reach the site, and how much it slows it down",
       "resumen": "A Web Application Firewall with OWASP CRS rules in front of OWASP Juice Shop, a shop that is vulnerable on purpose, with its performance cost measured scenario by scenario.",
       "categorias": [
         "Cybersecurity",
@@ -220,6 +254,7 @@
     },
     "granja-web": {
       "titulo": "High performance web farm",
+      "lema": "Eight servers sharing the traffic, and four ways of sharing it compared",
       "resumen": "Design, deployment and evaluation of a scalable web farm: load balancing compared across four technologies, TLS, firewalling and benchmarking.",
       "categorias": [
         "DevOps",
@@ -333,6 +368,7 @@
     "clasificador-idiomas": {
       "titulo": "Automatic language classifier based on bigrams",
       "tituloSeo": "Bigram-based language classifier in C++",
+      "lema": "Give it a text and it guesses the language it is written in",
       "resumen": "A C++ system that models each language by the frequency of its character pairs and classifies an unknown text by measuring its distance to the known models.",
       "categorias": [
         "Algorithms",
@@ -357,6 +393,14 @@
       "titulo": "rutina-export - Your health data into Notion, no subscription",
       "tituloSeo": "rutina-export: Health Connect and Hevy into Notion, free",
       "resumen": "An Android app and pipeline that pull steps, sleep, body composition and workouts out of Health Connect, Samsung Health, FitDays and Hevy, and carry them into Notion and a web dashboard on their own, without the subscription those export apps charge for.",
+      "gancho": "Your health, split across four apps",
+      "problema": "Your watch keeps the steps, the scale keeps the weight and another app keeps the workouts. Each shows its own slice and none keeps your full history, so you can't tell whether you sleep worse when you train more. The apps that bring it together charge a subscription for data that is already yours.",
+      "solucion": "Your data is collected on its own, kept for good and shown together in one dashboard.",
+      "pasos": [
+        "The phone sends it in the background, even with the screen locked: there is nothing to remember.",
+        "A dashboard shows how you are doing in strength, activity and body, with your records and your weeks compared.",
+        "Badly measured days are spotted and left out, so the averages don't mislead you."
+      ],
       "descripcionSeo": "Export Health Connect, Samsung Health, FitDays and Hevy to Notion and a dashboard, automatically and with no subscription. Own Android app, installed over ADB.",
       "destacados": [
         "The READ_HEALTH_DATA_IN_BACKGROUND permission is free: what gates the automation is Google Play's review for health apps, and an app installed over ADB never goes through it",

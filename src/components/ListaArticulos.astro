@@ -1,0 +1,23 @@
+---
+/** Lista de artículos: la usan el índice del blog y la portada. */
+import { t, LOCALE } from '../idiomas/textos.js';
+import { enlace } from '../idiomas/rutas.js';
+import { slugDe } from '../idiomas/blog.js';
+
+const { articulos, idioma = 'es', nivel: Titulo = 'h3' } = Astro.props;
+const B = t(idioma).blog;
+const fmt = (d) => d.toLocaleDateString(LOCALE[idioma], { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<div class="lista-articulos">
+  {articulos.map((a) => (
+    <a class="entrada" href={enlace(idioma, `blog/${slugDe(a)}/`)}>
+      <span class="entrada-fecha">{fmt(a.data.fecha)}{a.data.minutos && <><br />{B.lectura(a.data.minutos)}</>}</span>
+      <span class="entrada-cuerpo">
+        <Titulo>{a.data.titulo}</Titulo>
+        <span class="entrada-texto">{a.data.descripcion}</span>
+      </span>
+      <span class="entrada-flecha" aria-hidden="true">→</span>
+    </a>
+  ))}
+</div>

@@ -22,16 +22,16 @@ export const TEXTOS = {
   es: {
     selector: { titulo: 'Idioma', es: 'Español', en: 'English' },
     saltar: 'Saltar al contenido',
-    profesion: 'Ingeniero informático',
+    profesion: 'Desarrollador backend',
     descripcionPersona:
-      'Ingeniero informático: inteligencia artificial aplicada (agentes, RAG y LLM en producción) en Python, ciberseguridad y sistemas Linux. Creador de Radar España.',
+      'Desarrollador backend en Python e ingeniero informático: API, bases de datos e inteligencia artificial aplicada (agentes, RAG y LLM en producción). Creador de Radar España.',
     universidad: 'Universidad de Granada',
     conocimientos: [
-      'Linux', 'Docker', 'Ciberseguridad', 'ModSecurity', 'OWASP', 'Nginx', 'HAProxy',
+      'Desarrollo backend', 'API REST', 'PostgreSQL', 'Linux', 'Docker', 'Ciberseguridad', 'ModSecurity', 'OWASP', 'Nginx', 'HAProxy',
       'Inteligencia artificial generativa', 'Neo4j', 'Grafos de conocimiento',
       'ENS', 'NIS2', 'DORA', 'Python', 'C++', 'Node.js', 'Cloudflare', 'Datos abiertos',
     ],
-    altOg: `${NOMBRE} - IA aplicada, ciberseguridad y sistemas Linux`,
+    altOg: `${NOMBRE} - desarrollador backend, Python e IA aplicada`,
     tituloRss: 'Blog de Florin Todor',
 
     nav: {
@@ -49,17 +49,10 @@ export const TEXTOS = {
 
     lateral: {
       retrato: (nombre) => `Retrato de ${nombre}`,
-      github: 'GitHub',
-      linkedin: 'LinkedIn',
-      correo: 'Correo',
-      residencia: 'Residencia',
       pais: 'España',
       ciudad: 'Ciudad',
-      titulacion: 'Titulación',
-      titulacionValor: ['Doble Grado', 'Informática + ADE'],
       idiomas: 'Idiomas',
       idiomasValor: 'Español · Inglés',
-      contactar: 'Contactar',
     },
 
     cabecera: { descargarCv: 'Descargar CV' },
@@ -69,22 +62,31 @@ export const TEXTOS = {
     },
 
     portada: {
-      titulo: `${NOMBRE} - IA aplicada, ciberseguridad y Linux`,
+      titulo: `${NOMBRE} - Desarrollador backend, Python e IA`,
       descripcion:
-        'Portafolio de Florin Emanuel Todor Gliga (Florín Todor), creador de Radar España: IA aplicada (agentes, RAG y LLM en producción), ciberseguridad y sistemas Linux. Informática y ADE, UGR.',
+        'Florin Emanuel Todor Gliga (Florín Todor), desarrollador backend en Python: API, bases de datos e IA en producción. Creador de Radar España. Busca trabajo.',
       titular: ['Construyo sistemas con IA.', 'Y me aseguro de que ', 'aguanten', '.'],
       entradilla:
-        'Soy Florin, de Motril. Trabajo en Gestiona Sistemas, en Python y en remoto, integrando <strong>modelos de lenguaje en producción</strong>. Vengo del <strong>Doble Grado en Ingeniería Informática y ADE</strong> de la Universidad de Granada y ahora curso el <strong>Máster en Investigación en Ingeniería de Software y Sistemas Informáticos</strong> de la UNED. Me manejo sobre todo en <strong>IA aplicada</strong> (agentes, RAG y automatización), <strong>ciberseguridad</strong> y <strong>sistemas Linux</strong>. Mi proyecto más conocido es <a href="/proyectos/radar-espana/">Radar España</a>, un mapa de los trenes y las emergencias de España hecho con datos abiertos.',
+        'Soy Florin, <strong>desarrollador backend</strong> de Motril, y busco trabajo. En Gestiona Sistemas he desarrollado API en Python, trabajado con bases de datos y llevado modelos de lenguaje a producción.',
+      disponible: 'Busco trabajo como desarrollador backend, en Python e IA',
       verProyectos: 'Ver proyectos',
       escribeme: 'Escríbeme',
+    },
+
+    escenario: {
+      titulo: 'Demos destacadas',
+      verFicha: (nombre) => `Ver ${nombre}`,
+      problema: 'El problema',
+      solucion: 'Cómo se resuelve',
+      pausar: 'Pausar',
+      reproducir: 'Reproducir',
     },
 
     sobreMi: {
       titulo: 'Sobre mí',
       parrafos: [
-        'Estudié el <strong>Doble Grado en Ingeniería Informática y ADE</strong>, cinco años entre asignaturas de programación y de empresa. Además de la parte técnica entiendo cómo funciona una empresa por dentro, y eso ayuda a la hora de justificar decisiones.',
-        'Donde mejor me manejo es en <strong>Linux y Docker</strong>. He montado una granja web con ocho servidores comparando cuatro balanceadores distintos, he puesto un WAF con ModSecurity delante de una aplicación vulnerable para ver qué bloqueaba de verdad, y he configurado HTTPS y cortafuegos con iptables sobre contenedores. Aparte de eso he tocado cosas bastante distintas: un e-commerce con Node y MongoDB, una app en Flutter con backend en Rails, realidad aumentada con OpenCV y varios proyectos en C++.',
-        'Desde septiembre de 2026 trabajo en <strong>Gestiona Sistemas</strong>, en Python, integrando modelos de lenguaje en producción con usuarios reales. Si te encaja algo de lo que hay aquí, escríbeme.',
+        'Estudié el <strong>Doble Grado en Ingeniería Informática y ADE</strong> en la Universidad de Granada y ahora curso el <strong>Máster en Investigación en Ingeniería de Software y Sistemas Informáticos</strong> de la UNED.',
+        'Fuera de la IA, donde mejor me manejo es en <strong>Linux, Docker y ciberseguridad</strong>. Si te encaja algo de lo que hay aquí, escríbeme.',
       ],
     },
 
@@ -99,6 +101,7 @@ export const TEXTOS = {
      *   logo          ruta dentro de public/, opcional
      *   actual        true pinta la pastilla de "Actualmente"
      *   detalle       dos o tres líneas de qué haces ahí, opcional
+     *   puntos        lista de lo que hiciste, opcional; admite <strong>
      *   herramientas  ['Docker', 'Ansible'], lo que usas de verdad, opcional
      *
      * Mientras esté vacío, ni la sección ni el enlace del menú se pintan, y el
@@ -115,13 +118,19 @@ export const TEXTOS = {
       logoAlt: (empresa) => `Logo de ${empresa}`,
       entradas: [
         {
-          fecha: 'sept. 2026 – actualidad',
+          fecha: 'sept. 2026 – dic. 2026',
           empresa: 'Gestiona Sistemas',
-          puesto: 'Back-end Developer (prácticas)',
+          puesto: 'Back-end Developer',
           lugar: 'Granada, en remoto',
-          actual: true,
           logo: 'img/empresas/gestiona-sistemas.png',
-          detalle: 'Back-end en Python sobre PostgreSQL, con modelos de lenguaje integrados en producción.',
+          detalle: 'Desarrollo del back-end de una aplicación con usuarios reales, de la base de datos a la entrega.',
+          puntos: [
+            '<strong>API en Python</strong>: desarrollé los servicios REST que usa la aplicación, con Flask y Pydantic.',
+            '<strong>Base de datos</strong>: trabajé sobre PostgreSQL con SQLAlchemy, con cada cambio de esquema versionado en Alembic.',
+            '<strong>Modelos de lenguaje en producción</strong>: integré la API de Claude validando cada respuesta y reintentando las que no cumplían el formato.',
+            '<strong>Calidad y entregas</strong>: arquitectura hexagonal, pruebas con pytest y entrega continua con Bitbucket Pipelines.',
+            '<strong>Trabajo en equipo</strong>: tareas por tickets en Jira y revisión de código.',
+          ],
           herramientas: [
             'Python', 'Flask', 'Pydantic', 'SQLAlchemy', 'Alembic', 'PostgreSQL', 'Supabase',
             'Claude API', 'Docker', 'APScheduler', 'pytest', 'Ruff', 'Arquitectura hexagonal',
@@ -133,7 +142,7 @@ export const TEXTOS = {
 
     proyectos: {
       titulo: 'Proyectos',
-      nota: 'Cada proyecto tiene su propia página con la demo, el enlace al repositorio (salvo los marcados como privados) y la memoria cuando la hay. Las demos son grabaciones de ejecuciones reales, no capturas ni maquetas: el sitio es estático y no hay ningún servidor detrás.',
+      nota: 'Entra en cualquiera para ver la demo y saber cómo está hecho. Son grabaciones de ejecuciones reales.',
       destacados: 'Destacados',
       otros: 'Otros trabajos',
     },
@@ -141,16 +150,14 @@ export const TEXTOS = {
     competencias: {
       titulo: 'Competencias',
       areas: [
-        { area: 'Sistemas e infraestructura', items: ['Linux', 'Bash', 'Docker', 'Docker Compose', 'Nginx', 'HAProxy', 'Traefik', 'Envoy', 'Balanceo de carga', 'Alta disponibilidad', 'GitHub Actions', 'Bitbucket Pipelines', 'APScheduler', 'Cloudflare (Tunnel, Access, caché)', 'Despliegues sin cortes'] },
-        { area: 'Ciberseguridad', items: ['ModSecurity', 'OWASP CRS', 'IPTABLES', 'HTTPS/SSL (OpenSSL)', 'ENS', 'NIS2', 'DORA', 'PCAP (Cisco)', 'CSP y HSTS', 'Contenedores endurecidos'] },
-        { area: 'IA y datos', items: ['IA generativa', 'RAG', 'Grafos de conocimiento', 'Neo4j', 'Ollama', 'LangChain', 'Sentence-BERT', 'Whisper', 'Piper TTS', 'Pandas', 'Statsmodels', 'Claude API', 'Datos abiertos', 'GTFS y GTFS-Realtime', 'DATEX II'] },
-        { area: 'Lenguajes', items: ['Python', 'C++', 'Java', 'JavaScript', 'TypeScript', 'Kotlin', 'Dart', 'Ruby', 'SQL', 'Cypher'] },
-        { area: 'Desarrollo web', items: ['Node.js', 'Express', 'FastAPI', 'Flask', 'Pydantic', 'SQLAlchemy', 'Alembic', 'React', 'Next.js', 'Vite', 'PostgreSQL', 'MongoDB', 'Supabase', 'Tailwind', 'MapLibre GL'] },
-        { area: 'Desarrollo móvil', items: ['Android', 'Kotlin', 'Health Connect', 'WorkManager', 'Flutter', 'Notion API'] },
-        { area: 'Diseño de interfaces', items: ['Figma', 'Figma Make', 'Atomic Design', 'Sistemas de diseño', 'Wireframes y prototipado', 'Accesibilidad WCAG AA', 'Radix UI', 'Cuestionario SUS', 'Test A/B', 'Eye tracking'] },
-        { area: 'Rendimiento y pruebas', items: ['Apache Benchmark', 'Locust', 'pytest', 'pytest-cov', 'Ruff', 'Jest', 'RAGAS', 'node:test'] },
-        { area: 'Arquitectura y método', items: ['Arquitectura hexagonal', 'Diseño orientado al dominio', 'Patrón repositorio', 'Inyección de dependencias', 'Git flow', 'Conventional commits', 'Desarrollo ágil', 'Jira', 'Confluence'] },
-        { area: 'Competencias personales', items: ['Trabajo en equipo', 'Comunicación', 'Habilidades sociales', 'Liderazgo'] },
+        { area: 'Back-end', items: ['Python', 'API REST', 'Flask', 'FastAPI', 'Pydantic', 'SQLAlchemy', 'Alembic', 'Node.js', 'Express'] },
+        { area: 'Bases de datos', items: ['PostgreSQL', 'SQL', 'MongoDB', 'Supabase', 'Neo4j', 'Cypher'] },
+        { area: 'IA aplicada', items: ['Claude API', 'RAG', 'LangChain', 'Ollama', 'Grafos de conocimiento', 'Sentence-BERT', 'Whisper', 'Pandas'] },
+        { area: 'Sistemas y despliegue', items: ['Linux', 'Bash', 'Docker', 'Nginx', 'HAProxy', 'Balanceo de carga', 'GitHub Actions', 'Bitbucket Pipelines', 'Cloudflare'] },
+        { area: 'Ciberseguridad', items: ['ModSecurity', 'OWASP CRS', 'iptables', 'HTTPS/SSL', 'Contenedores endurecidos', 'ENS', 'NIS2', 'DORA'] },
+        { area: 'Arquitectura y pruebas', items: ['Arquitectura hexagonal', 'Diseño orientado al dominio', 'Inyección de dependencias', 'pytest', 'Jest', 'Locust', 'Git flow', 'Jira'] },
+        { area: 'Web, móvil y diseño', items: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Kotlin', 'Android', 'Flutter', 'Figma'] },
+        { area: 'Otros lenguajes', items: ['Java', 'C++', 'Ruby', 'Dart'] },
       ],
     },
 
@@ -160,14 +167,6 @@ export const TEXTOS = {
       enCurso: 'En curso',
       logoAlt: (centro) => `Logo de ${centro}`,
       entradas: [
-        {
-          fecha: '2021 – 2026',
-          centro: 'Universidad de Granada',
-          logo: 'img/centros/ugr.png',
-          titulo: 'Doble Grado en Ingeniería Informática y Administración y Dirección de Empresas',
-          enlace: 'https://grados.ugr.es/informatica-ade/docencia/plan-estudios',
-          enlaceTexto: 'Ver el plan de estudios',
-        },
         {
           fecha: '2026 – 2027',
           centro: 'UNED',
@@ -179,33 +178,14 @@ export const TEXTOS = {
           enlaceTexto: 'Ver el máster',
         },
         {
-          fecha: '2020 – 2021',
-          centro: 'Cisco Networking Academy',
-          logo: 'img/centros/cisco-networking-academy.png',
-          titulo: 'PCAP: Programming Essentials in Python',
-          detalle: 'Curso completo de Python de la Networking Academy. Hice también Introduction to Cybersecurity y, más tarde, Python Essentials 1.',
-          certificados: ['cisco-pcap-programming-essentials-python', 'cisco-introduction-to-cybersecurity', 'cisco-python-essentials-1'],
-        },
-        {
-          fecha: '2021 – 2022',
+          fecha: '2021 – 2026',
           centro: 'Universidad de Granada',
           logo: 'img/centros/ugr.png',
-          titulo: 'MOOC de Conocimiento Abierto y Software Libre · MOOC de Machine Learning y Big Data para Bioinformática',
-          detalle: 'Dos cursos abiertos de la UGR: uno de software libre y otro de aprendizaje automático aplicado a datos biomédicos.',
-          certificados: ['mooc-ugr-software-libre', 'mooc-ugr-ml-bioinformatica'],
-        },
-        {
-          fecha: '2026',
-          centro: 'British Council',
-          logo: 'img/centros/british-council.png',
-          titulo: 'Aptis ESOL International Certificate - nivel B1',
-          detalle: 'Nivel B1 del Marco Común Europeo en las cuatro destrezas: comprensión oral y escrita, y expresión oral y escrita.',
-          certificados: ['british-council-aptis-b1'],
+          titulo: 'Doble Grado en Ingeniería Informática y Administración y Dirección de Empresas',
+          enlace: 'https://grados.ugr.es/informatica-ade/docencia/plan-estudios',
+          enlaceTexto: 'Ver el plan de estudios',
         },
       ],
-      pdf: 'PDF ↗',
-      ver: 'Ver ↗',
-      certificadoAlt: (titulo) => `Certificado: ${titulo}`,
     },
 
     cv: {
@@ -314,6 +294,8 @@ export const TEXTOS = {
       resumen:
         'Apunto aquí los fallos con los que me voy encontrando en infraestructura, seguridad e IA, sobre todo cuando me cuesta dar con la causa. Escribirlos me sirve para no repetirlos.',
       rss: 'Suscribirse por RSS →',
+      enPortada: 'Del blog',
+      verTodos: 'Ver todos los artículos →',
       vacio: 'Todavía no hay artículos publicados.',
       lectura: (min) => `${min} min de lectura`,
       minutos: (min) => `${min} min`,
@@ -332,7 +314,7 @@ export const TEXTOS = {
         'O el enlace que has seguido está roto, o la página se movió. Nada grave: aquí abajo tienes todo lo que hay en el sitio.',
       volver: '← Volver a la portada',
       destinos: [
-        { camino: '#proyectos', titulo: 'Proyectos', texto: 'Ocho trabajos, casi todos con su demo en vídeo y la explicación de qué resuelven.' },
+        { camino: '#proyectos', titulo: 'Proyectos', texto: 'Once trabajos, casi todos con su demo en vídeo y la explicación de qué resuelven.' },
         { camino: 'certificaciones/', titulo: 'Certificaciones', texto: 'Los títulos, con el documento original de cada uno.' },
         { camino: 'blog/', titulo: 'Blog', texto: 'Fallos de infraestructura y seguridad: qué pasó y cómo se evita.' },
         { camino: '#cv', titulo: 'Currículum', texto: 'El CV en PDF, para leerlo o descargarlo.' },
@@ -361,16 +343,16 @@ export const TEXTOS = {
   en: {
     selector: { titulo: 'Language', es: 'Español', en: 'English' },
     saltar: 'Skip to content',
-    profesion: 'Computer Engineer',
+    profesion: 'Back-end developer',
     descripcionPersona:
-      'Computer engineer: applied artificial intelligence (agents, RAG and LLMs in production) in Python, cybersecurity and Linux systems. Creator of Radar España.',
+      'Python back-end developer and computer engineer: APIs, databases and applied artificial intelligence (agents, RAG and LLMs in production). Creator of Radar España.',
     universidad: 'University of Granada',
     conocimientos: [
-      'Linux', 'Docker', 'Cybersecurity', 'ModSecurity', 'OWASP', 'Nginx', 'HAProxy',
+      'Back-end development', 'REST APIs', 'PostgreSQL', 'Linux', 'Docker', 'Cybersecurity', 'ModSecurity', 'OWASP', 'Nginx', 'HAProxy',
       'Generative artificial intelligence', 'Neo4j', 'Knowledge graphs',
       'ENS', 'NIS2', 'DORA', 'Python', 'C++', 'Node.js', 'Cloudflare', 'Open data',
     ],
-    altOg: `${NOMBRE} - applied AI, cybersecurity and Linux systems`,
+    altOg: `${NOMBRE} - back-end developer, Python and applied AI`,
     tituloRss: "Florin Todor's blog",
 
     nav: {
@@ -388,17 +370,10 @@ export const TEXTOS = {
 
     lateral: {
       retrato: (nombre) => `Portrait of ${nombre}`,
-      github: 'GitHub',
-      linkedin: 'LinkedIn',
-      correo: 'Email',
-      residencia: 'Based in',
       pais: 'Spain',
       ciudad: 'City',
-      titulacion: 'Degree',
-      titulacionValor: ['Double Degree', 'Computer Eng. + Business'],
       idiomas: 'Languages',
       idiomasValor: 'Spanish · English',
-      contactar: 'Get in touch',
     },
 
     cabecera: { descargarCv: 'Download CV' },
@@ -408,22 +383,31 @@ export const TEXTOS = {
     },
 
     portada: {
-      titulo: `${NOMBRE} - Applied AI, cybersecurity and Linux`,
+      titulo: `${NOMBRE} - Back-end developer, Python and AI`,
       descripcion:
-        'Portfolio of Florin Emanuel Todor Gliga, creator of Radar España: applied AI (agents, RAG and LLMs in production), cybersecurity and Linux systems. Computer Engineering and Business, UGR.',
+        'Florin Emanuel Todor Gliga, Python back-end developer: APIs, databases and AI in production. Creator of Radar España. Looking for a job.',
       titular: ['I build systems with AI.', 'And I make sure they ', 'hold up', '.'],
       entradilla:
-        "I'm Florin, from Motril, in the south of Spain. I work at Gestiona Sistemas, in Python and remotely, putting <strong>language models into production</strong>. I come from a <strong>Double Degree in Computer Engineering and Business Administration</strong> at the University of Granada, and I'm now studying for a <strong>Master's in Research in Software Engineering and Computer Systems</strong> at UNED. I work mostly with <strong>applied AI</strong> (agents, RAG and automation), <strong>cybersecurity</strong> and <strong>Linux systems</strong>. My best-known project is <a href='/en/proyectos/radar-espana/'>Radar España</a>, a map of Spain's trains and emergencies built on open data.",
+        "I'm Florin, a <strong>back-end developer</strong> from Motril, in the south of Spain, and I'm looking for a job. At Gestiona Sistemas I developed Python APIs, worked with databases and took language models to production.",
+      disponible: 'Looking for a back-end developer job, in Python and AI',
       verProyectos: 'See the projects',
       escribeme: 'Email me',
+    },
+
+    escenario: {
+      titulo: 'Featured demos',
+      verFicha: (nombre) => `See ${nombre}`,
+      problema: 'The problem',
+      solucion: 'How it is solved',
+      pausar: 'Pause',
+      reproducir: 'Play',
     },
 
     sobreMi: {
       titulo: 'About me',
       parrafos: [
-        "I studied a <strong>Double Degree in Computer Engineering and Business Administration</strong>: five years split between programming subjects and business ones. On top of the technical side I understand how a company works from the inside, and that helps when the time comes to justify a decision.",
-        'Where I work best is <strong>Linux and Docker</strong>. I have built an eight-server web farm comparing four different load balancers, put a ModSecurity WAF in front of a deliberately vulnerable application to see what it really blocked, and set up HTTPS and iptables firewalls on containers. Beyond that I have worked on fairly different things: an e-commerce site with Node and MongoDB, a Flutter app with a Rails backend, augmented reality with OpenCV and several C++ projects.',
-        "Since September 2026 I have been working at <strong>Gestiona Sistemas</strong>, in Python, putting language models into production with real users. If something here fits what you need, drop me a line.",
+        "I studied a <strong>Double Degree in Computer Engineering and Business Administration</strong> at the University of Granada, and I'm now studying for a <strong>Master's in Research in Software Engineering and Computer Systems</strong> at UNED.",
+        'Outside AI, where I work best is <strong>Linux, Docker and cybersecurity</strong>. If something here fits what you need, drop me a line.',
       ],
     },
 
@@ -435,13 +419,19 @@ export const TEXTOS = {
       logoAlt: (empresa) => `${empresa} logo`,
       entradas: [
         {
-          fecha: 'Sept 2026 – present',
+          fecha: 'Sept 2026 – Dec 2026',
           empresa: 'Gestiona Sistemas',
-          puesto: 'Back-end Developer (internship)',
+          puesto: 'Back-end Developer',
           lugar: 'Granada, remote',
-          actual: true,
           logo: 'img/empresas/gestiona-sistemas.png',
-          detalle: 'Python back-end on PostgreSQL, with language models running in production.',
+          detalle: 'Back-end development for an application with real users, from the database to delivery.',
+          puntos: [
+            '<strong>Python API</strong>: I developed the REST services the application runs on, with Flask and Pydantic.',
+            '<strong>Database</strong>: I worked on PostgreSQL with SQLAlchemy, with every schema change versioned in Alembic.',
+            '<strong>Language models in production</strong>: I integrated the Claude API, validating every response and retrying the ones that broke the format.',
+            '<strong>Quality and delivery</strong>: hexagonal architecture, testing with pytest and continuous delivery with Bitbucket Pipelines.',
+            '<strong>Teamwork</strong>: ticket-based work in Jira and code review.',
+          ],
           herramientas: [
             'Python', 'Flask', 'Pydantic', 'SQLAlchemy', 'Alembic', 'PostgreSQL', 'Supabase',
             'Claude API', 'Docker', 'APScheduler', 'pytest', 'Ruff', 'Hexagonal architecture',
@@ -453,7 +443,7 @@ export const TEXTOS = {
 
     proyectos: {
       titulo: 'Projects',
-      nota: 'Every project has its own page with the demo, the link to the repository (except the ones marked private) and the written report where there is one. The demos are recordings of real runs, not screenshots or mock-ups: this site is static and there is no server behind it. The recordings themselves are in Spanish.',
+      nota: 'Open any of them to see the demo and find out how it is built. They are recordings of real runs, almost all in Spanish.',
       destacados: 'Featured',
       otros: 'Other work',
     },
@@ -461,16 +451,14 @@ export const TEXTOS = {
     competencias: {
       titulo: 'Skills',
       areas: [
-        { area: 'Systems and infrastructure', items: ['Linux', 'Bash', 'Docker', 'Docker Compose', 'Nginx', 'HAProxy', 'Traefik', 'Envoy', 'Load balancing', 'High availability', 'GitHub Actions', 'Bitbucket Pipelines', 'APScheduler', 'Cloudflare (Tunnel, Access, caching)', 'Zero-downtime deployments'] },
-        { area: 'Cybersecurity', items: ['ModSecurity', 'OWASP CRS', 'IPTABLES', 'HTTPS/SSL (OpenSSL)', 'ENS', 'NIS2', 'DORA', 'PCAP (Cisco)', 'CSP and HSTS', 'Container hardening'] },
-        { area: 'AI and data', items: ['Generative AI', 'RAG', 'Knowledge graphs', 'Neo4j', 'Ollama', 'LangChain', 'Sentence-BERT', 'Whisper', 'Piper TTS', 'Pandas', 'Statsmodels', 'Claude API', 'Open data', 'GTFS and GTFS-Realtime', 'DATEX II'] },
-        { area: 'Programming languages', items: ['Python', 'C++', 'Java', 'JavaScript', 'TypeScript', 'Kotlin', 'Dart', 'Ruby', 'SQL', 'Cypher'] },
-        { area: 'Web development', items: ['Node.js', 'Express', 'FastAPI', 'Flask', 'Pydantic', 'SQLAlchemy', 'Alembic', 'React', 'Next.js', 'Vite', 'PostgreSQL', 'MongoDB', 'Supabase', 'Tailwind', 'MapLibre GL'] },
-        { area: 'Mobile development', items: ['Android', 'Kotlin', 'Health Connect', 'WorkManager', 'Flutter', 'Notion API'] },
-        { area: 'Interface design', items: ['Figma', 'Figma Make', 'Atomic Design', 'Design systems', 'Wireframing and prototyping', 'WCAG AA accessibility', 'Radix UI', 'SUS questionnaire', 'A/B testing', 'Eye tracking'] },
-        { area: 'Performance and testing', items: ['Apache Benchmark', 'Locust', 'pytest', 'pytest-cov', 'Ruff', 'Jest', 'RAGAS', 'node:test'] },
-        { area: 'Architecture and method', items: ['Hexagonal architecture', 'Domain-driven design', 'Repository pattern', 'Dependency injection', 'Git flow', 'Conventional commits', 'Agile development', 'Jira', 'Confluence'] },
-        { area: 'Soft skills', items: ['Teamwork', 'Communication', 'Interpersonal skills', 'Leadership'] },
+        { area: 'Back-end', items: ['Python', 'REST APIs', 'Flask', 'FastAPI', 'Pydantic', 'SQLAlchemy', 'Alembic', 'Node.js', 'Express'] },
+        { area: 'Databases', items: ['PostgreSQL', 'SQL', 'MongoDB', 'Supabase', 'Neo4j', 'Cypher'] },
+        { area: 'Applied AI', items: ['Claude API', 'RAG', 'LangChain', 'Ollama', 'Knowledge graphs', 'Sentence-BERT', 'Whisper', 'Pandas'] },
+        { area: 'Systems and deployment', items: ['Linux', 'Bash', 'Docker', 'Nginx', 'HAProxy', 'Load balancing', 'GitHub Actions', 'Bitbucket Pipelines', 'Cloudflare'] },
+        { area: 'Cybersecurity', items: ['ModSecurity', 'OWASP CRS', 'iptables', 'HTTPS/SSL', 'Container hardening', 'ENS', 'NIS2', 'DORA'] },
+        { area: 'Architecture and testing', items: ['Hexagonal architecture', 'Domain-driven design', 'Dependency injection', 'pytest', 'Jest', 'Locust', 'Git flow', 'Jira'] },
+        { area: 'Web, mobile and design', items: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Kotlin', 'Android', 'Flutter', 'Figma'] },
+        { area: 'Other languages', items: ['Java', 'C++', 'Ruby', 'Dart'] },
       ],
     },
 
@@ -480,14 +468,6 @@ export const TEXTOS = {
       enCurso: 'In progress',
       logoAlt: (centro) => `${centro} logo`,
       entradas: [
-        {
-          fecha: '2021 – 2026',
-          centro: 'University of Granada',
-          logo: 'img/centros/ugr.png',
-          titulo: 'Double Degree in Computer Engineering and Business Administration',
-          enlace: 'https://grados.ugr.es/informatica-ade/docencia/plan-estudios',
-          enlaceTexto: 'See the syllabus (in Spanish)',
-        },
         {
           fecha: '2026 – 2027',
           centro: 'UNED (Spanish National Distance Education University)',
@@ -499,33 +479,14 @@ export const TEXTOS = {
           enlaceTexto: 'See the programme (in Spanish)',
         },
         {
-          fecha: '2020 – 2021',
-          centro: 'Cisco Networking Academy',
-          logo: 'img/centros/cisco-networking-academy.png',
-          titulo: 'PCAP: Programming Essentials in Python',
-          detalle: 'The full Python course from the Networking Academy. I also took Introduction to Cybersecurity and, later, Python Essentials 1.',
-          certificados: ['cisco-pcap-programming-essentials-python', 'cisco-introduction-to-cybersecurity', 'cisco-python-essentials-1'],
-        },
-        {
-          fecha: '2021 – 2022',
+          fecha: '2021 – 2026',
           centro: 'University of Granada',
           logo: 'img/centros/ugr.png',
-          titulo: 'MOOC on Open Knowledge and Free Software · MOOC on Machine Learning and Big Data for Bioinformatics',
-          detalle: 'Two open courses from the University of Granada: one on free software, the other on machine learning applied to biomedical data.',
-          certificados: ['mooc-ugr-software-libre', 'mooc-ugr-ml-bioinformatica'],
-        },
-        {
-          fecha: '2026',
-          centro: 'British Council',
-          logo: 'img/centros/british-council.png',
-          titulo: 'Aptis ESOL International Certificate - level B1',
-          detalle: 'CEFR level B1 in the four skills: listening, reading, speaking and writing.',
-          certificados: ['british-council-aptis-b1'],
+          titulo: 'Double Degree in Computer Engineering and Business Administration',
+          enlace: 'https://grados.ugr.es/informatica-ade/docencia/plan-estudios',
+          enlaceTexto: 'See the syllabus (in Spanish)',
         },
       ],
-      pdf: 'PDF ↗',
-      ver: 'Open ↗',
-      certificadoAlt: (titulo) => `Certificate: ${titulo}`,
     },
 
     cv: {
@@ -634,6 +595,8 @@ export const TEXTOS = {
       resumen:
         'I write down the failures I run into in infrastructure, security and AI, especially the ones where the cause took me a while to find. Writing them up keeps me from repeating them.',
       rss: 'Subscribe by RSS →',
+      enPortada: 'From the blog',
+      verTodos: 'See all posts →',
       vacio: 'No posts published yet.',
       lectura: (min) => `${min} min read`,
       minutos: (min) => `${min} min`,
@@ -652,7 +615,7 @@ export const TEXTOS = {
         'Either the link you followed is broken or the page moved. Nothing serious: below is everything the site has.',
       volver: '← Back to the home page',
       destinos: [
-        { camino: '#proyectos', titulo: 'Projects', texto: 'Eight pieces of work, nearly all with a video demo and an explanation of what they solve.' },
+        { camino: '#proyectos', titulo: 'Projects', texto: 'Eleven pieces of work, nearly all with a video demo and an explanation of what they solve.' },
         { camino: 'certificaciones/', titulo: 'Certifications', texto: 'The qualifications, each with its original document.' },
         { camino: 'blog/', titulo: 'Blog', texto: 'Infrastructure and security failures: what happened and how to avoid them.' },
         { camino: '#cv', titulo: 'CV', texto: 'The CV as a PDF, to read or download.' },

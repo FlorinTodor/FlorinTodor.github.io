@@ -296,6 +296,8 @@ Todo sale de `proyectos.json`:
 | `destacado` | `true` lo sube al bloque de destacados. |
 | `privado` | Muestra «Código privado» y oculta el enlace al repo. |
 | `titulo`, `resumen` | Cabecera y texto de la tarjeta. |
+| `lema` | Opcional. La línea que sale bajo el nombre en la portada. Si falta, se usa lo que va detrás de ` - ` en el título y, si no lo hay, el resumen. |
+| `gancho`, `problema`, `solucion`, `pasos[]` | Opcional. Lo que cuenta el escenario de la portada al elegir el proyecto, sin tecnicismos: el problema en una pregunta corta, su explicación, la solución en una frase y tres cosas concretas que hace. Sólo hace falta en los cinco primeros destacados. |
 | `destacados[]` | Lista de «Qué hace». |
 | `stack[]`, `categorias[]` | Etiquetas. |
 | `autoria` | Opcional. En trabajos compartidos, deja clara tu parte. |

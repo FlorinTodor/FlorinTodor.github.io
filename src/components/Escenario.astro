@@ -1,0 +1,152 @@
+---
+/**
+ * El escenario de la portada: las demos destacadas, con una al frente.
+ *
+ * Sigue al ratón, las de los lados se asoman al pasar por encima y, al
+ * pulsarlas (o con los botones, o arrastrando), pasan al centro y se
+ * reproducen. La del centro lleva a su ficha. Sin JavaScript son enlaces.
+ */
+import { t } from '../idiomas/textos.js';
+import { enlace, recurso } from '../idiomas/rutas.js';
+import { hayVideo, videoDe, buscarCartel } from '../utilidades/demos.js';
+
+const { proyectos, idioma = 'es' } = Astro.props;
+const E = t(idioma).escenario;
+const nombre = (p) => p.titulo.split(' - ')[0];
+const n = proyectos.length;
+// 0 es la del centro; -1 y 1 las de al lado; -2 y 2 las del fondo.
+const lugar = (i) => ((i + Math.floor(n / 2)) % n) - Math.floor(n / 2);
+---
+
+<div class="escena" id="escena" role="group" aria-label={E.titulo}>
+  <div class="escenario">
+    <div class="plano">
+      {proyectos.map((p, i) => (
+        <a class="pantallazo" data-lugar={lugar(i)} href={enlace(idioma, `proyectos/${p.id}/`)} aria-label={E.verFicha(nombre(p))} draggable="false">
+          {hayVideo(p.id)
+            ? <video src={recurso(`media/${videoDe(p.id, idioma)}.mp4`)} poster={recurso(`media/poster/${videoDe(p.id, idioma)}.jpg`)} muted loop playsinline preload="none"></video>
+            : <img src={recurso(buscarCartel(p.id, idioma))} alt="" draggable="false" />}
+          <span class="pantallazo-pie" aria-hidden="true">{E.verFicha(nombre(p))} →</span>
+        </a>
+      ))}
+    </div>
+  </div>
+  <div class="mandos">
+    {proyectos.map((p, i) => <button type="button" class="mando" aria-pressed={i === 0 ? 'true' : 'false'}>{nombre(p)}</button>)}
+    <button type="button" class="mando mando-pausa" data-pausar={E.pausar} data-seguir={E.reproducir}>{E.pausar}</button>
+  </div>
+  {/* Todos ocupan la misma celda: al cambiar de proyecto, la página no salta. */}
+  <div class="relatos" aria-live="polite">
+    {proyectos.map((p, i) => (
+      <div class={`relato${i === 0 ? ' activo' : ''}`}>
+        {p.problema
+          ? <>
+              <div class="relato-problema">
+                <span class="relato-rotulo">{E.problema}</span>
+                <h2>{p.gancho}</h2>
+                <p>{p.problema}</p>
+              </div>
+              <div class="relato-solucion">
+                <span class="relato-rotulo">{E.solucion}</span>
+                <p class="relato-idea">{p.solucion}</p>
+                <ul>{(p.pasos || []).map((x) => <li>{x}</li>)}</ul>
+                <a href={enlace(idioma, `proyectos/${p.id}/`)}>{E.verFicha(nombre(p))} →</a>
+              </div>
+            </>
+          : <p>{p.resumen}</p>}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const escena = document.getElementById('escena');
+    const plano = escena.querySelector('.plano');
+    const pantallas = [...escena.querySelectorAll('.pantallazo')];
+    const mandos = [...escena.querySelectorAll('.mando:not(.mando-pausa)')];
+    const relatos = [...escena.querySelectorAll('.relato')];
+    const pausa = escena.querySelector('.mando-pausa');
+    const n = pantallas.length;
+    const conRaton = matchMedia('(hover: hover)').matches;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let actual = 0;
+    let visible = false;
+    // En móvil o con el movimiento reducido no arranca solo: hay que pedirlo.
+    let seguir = conRaton && !quieto;
+
+    const rotular = () => {
+      const v = pantallas[actual].querySelector('video');
+      pausa.hidden = !v;
+      pausa.textContent = v && !v.paused ? pausa.dataset.pausar : pausa.dataset.seguir;
+    };
+    const reproducir = () => {
+      pantallas.forEach((p, i) => {
+        const v = p.querySelector('video');
+        if (!v) return;
+        if (i === actual && visible && seguir) v.play().catch(rotular);
+        else v.pause();
+      });
+      rotular();
+    };
+    const colocar = () => {
+      const medio = Math.floor(n / 2);
+      pantallas.forEach((p, i) => {
+        const lugar = ((i - actual + medio + n) % n) - medio;
+        p.dataset.lugar = lugar;
+        // Con teclado se eligen con los botones; las de los lados no se tabulan.
+        p.tabIndex = lugar === 0 ? 0 : -1;
+      });
+      mandos.forEach((m, i) => m.setAttribute('aria-pressed', String(i === actual)));
+      relatos.forEach((r, i) => r.classList.toggle('activo', i === actual));
+      reproducir();
+    };
+    const ir = (i) => { actual = (i + n) % n; seguir = true; colocar(); };
+
+    mandos.forEach((m, i) => m.addEventListener('click', () => ir(i)));
+    pausa.addEventListener('click', () => { seguir = pantallas[actual].querySelector('video').paused; reproducir(); });
+    pantallas.forEach((p) => {
+      const v = p.querySelector('video');
+      if (v) ['play', 'pause'].forEach((e) => v.addEventListener(e, rotular));
+    });
+
+    // Arrastrar, con el ratón o con el dedo.
+    let desde = null;
+    let arrastrado = false;
+    plano.addEventListener('dragstart', (e) => e.preventDefault());
+    plano.addEventListener('pointerdown', (e) => { desde = e.clientX; arrastrado = false; });
+    addEventListener('pointerup', (e) => {
+      if (desde === null) return;
+      const d = e.clientX - desde;
+      desde = null;
+      if (Math.abs(d) < 50) return;
+      arrastrado = true;
+      ir(actual + (d < 0 ? 1 : -1));
+    });
+    addEventListener('pointercancel', () => { desde = null; });
+    pantallas.forEach((p, i) => p.addEventListener('click', (e) => {
+      if (arrastrado || i !== actual) e.preventDefault();
+      if (!arrastrado && i !== actual) ir(i);
+      arrastrado = false;
+    }));
+
+    // El plano entero se inclina hacia el ratón y un brillo lo sigue.
+    if (conRaton && !quieto) {
+      const portada = escena.closest('section');
+      portada.addEventListener('pointermove', (e) => {
+        const r = plano.getBoundingClientRect();
+        const x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+        const y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+        plano.style.setProperty('--ry', `${x * 9}deg`);
+        plano.style.setProperty('--rx', `${y * -6}deg`);
+        const c = pantallas[actual].getBoundingClientRect();
+        pantallas[actual].style.setProperty('--bx', `${((e.clientX - c.left) / c.width) * 100}%`);
+        pantallas[actual].style.setProperty('--by', `${((e.clientY - c.top) / c.height) * 100}%`);
+      });
+      portada.addEventListener('pointerleave', () => { plano.style.setProperty('--ry', '0deg'); plano.style.setProperty('--rx', '0deg'); });
+    }
+
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; reproducir(); }, { threshold: 0.3 }).observe(plano);
+    colocar();
+  })();
+</script>
