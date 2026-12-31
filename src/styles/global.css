@@ -152,7 +152,7 @@ code { font-family: var(--mono); font-size: .87em; background: var(--panel-alto)
 .contenido > section { margin-bottom: clamp(5rem, 11vw, 9rem); scroll-margin-top: 100px; }
 
 .titulo-seccion { margin-bottom: 1.8rem; }
-.titulo-seccion h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); font-stretch: 112%; letter-spacing: -.035em; line-height: 1; }
+.titulo-seccion h2 { color: var(--verde); font-size: clamp(2rem, 4.6vw, 3.6rem); font-stretch: 112%; letter-spacing: -.035em; line-height: 1; }
 
 .subtitulo { margin: 3.4rem 0 1.4rem; font-weight: 700; font-size: 1.35rem; }
 .nota-proyectos { color: var(--texto-suave); font-size: .95rem; max-width: 72ch; margin: -.6rem 0 0; }
